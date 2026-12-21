@@ -7,40 +7,9 @@
   font-size: clamp(30px, 4vw, 42px);
 }
 
-.mode {
-  width: fit-content;
+.guide-mode {
   margin: 20px 0 28px;
-  gap: 14px;
-  cursor: pointer;
-  font-weight: 600;
 }
-
-.mode input {
-  appearance: none;
-  flex: none;
-  width: 50px;
-  margin: 0;
-  border-radius: 20px;
-  padding: 4px;
-  background: #85818b;
-  cursor: pointer;
-  transition: background-color 240ms ease;
-}
-
-.mode input::before {
-  content: "";
-  display: block;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: white;
-  box-shadow: 0 1px 5px #52102a33;
-  transform: translateX(0);
-  transition: transform 240ms ease;
-}
-
-.mode input:checked { background: var(--red) }
-.mode input:checked::before { transform: translateX(22px) }
 
 .guide-block {
   margin-bottom: 24px;
@@ -99,8 +68,6 @@
 #back-top svg { transform: rotate(-90deg); width: 26px; height: 26px }
 
 @media (prefers-reduced-motion: reduce) {
-  .mode input,
-  .mode input::before,
   #back-top {
     transition: none;
   }

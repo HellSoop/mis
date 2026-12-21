@@ -1,6 +1,6 @@
   <main class="wrap">
     <section class="hero">
-      <h1 id="greeting">Здравствуйте, <?= $escape($data['firstName']) ?>!</h1>
+      <h1 id="greeting">Здравствуйте, <?= $escape($data['donor']['first_name']) ?>!</h1>
       <p id="status" aria-live="polite"></p>
       <div class="actions">
         <label><svg><use href="#drop"/></svg><select id="type" aria-label="Вид донации">

@@ -3,7 +3,6 @@ const sections = document.querySelector('#sections');
 const fullOrder = [...sections.children];
 const backTop = document.querySelector('#back-top');
 
-// TODO: привязать режим к настройке аккаунта при подключении базы.
 function showGuide() {
   const preferred = demo.donations ? 'next' : 'first';
   sections.replaceChildren(...fullOrder);
@@ -12,12 +11,7 @@ function showGuide() {
   }
 }
 
-mode.checked = localStorage.getItem('demo.guideAdaptive') !== 'false';
-showGuide();
-mode.addEventListener('change', () => {
-  showGuide();
-  localStorage.setItem('demo.guideAdaptive', String(mode.checked));
-});
+bindDemoPreference(mode, 'guideAdaptive', showGuide);
 
 function updateBackButton() {
   backTop.inert = mode.getBoundingClientRect().bottom > 0;

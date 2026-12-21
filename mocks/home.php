@@ -2,11 +2,7 @@
 // TODO: удалить файл и его подключение после подключения PHP и PostgreSQL.
 // Все данные и доступность записи в макете вымышлены.
 return [
-    'firstName' => 'Анна',
-    'lastName' => 'Соколова',
-    'email' => 'anna@example.com',
-    'birthDate' => '12.03.1996',
-    'sex' => 'Женский',
+    'donor' => require __DIR__ . '/donor.php',
     'donations' => 12,
     'recipients' => 18,
     'credited' => 12,

@@ -6,6 +6,7 @@
   <title>Донор — <?= $escape($title) ?></title>
   <link rel="stylesheet" href="/assets/css/base.css">
   <?php if ($data): ?>
+    <link rel="stylesheet" href="/assets/css/components.css">
     <script defer src="/assets/js/main.js"></script>
   <?php endif; ?>
   <?php if ($template === 'guide/index'): ?>
@@ -13,6 +14,9 @@
     <script defer src="/assets/js/pages/guide.js"></script>
   <?php elseif ($template === 'home/donor'): ?>
     <script defer src="/assets/js/pages/home.js"></script>
+  <?php elseif ($template === 'profile/index'): ?>
+    <link rel="stylesheet" href="/assets/css/pages/profile.css">
+    <script defer src="/assets/js/pages/profile.js"></script>
   <?php endif; ?>
 </head>
 <body>
@@ -25,18 +29,32 @@
     <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 5 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8m2 3q4 1 4 6"/></symbol>
     <symbol id="award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="m7 14-1 8 6-3 6 3-1-8"/></symbol>
     <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20v-6m8 6V4m8 16V9" stroke-width="3"/></symbol>
+    <symbol id="account-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></symbol>
+    <symbol id="account-logout" viewBox="0 0 24 24"><path d="M11 4H5v16h6m-2-8h12m-5-5 5 5-5 5"/></symbol>
+    <symbol id="account-email" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol>
+    <symbol id="account-password" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="account-delete" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="profile-edit-icon" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L20 8l-4-4L4 16Zm10-10 4 4m-2-6 2-2 4 4-2 2"/></symbol>
   </svg>
   <?php if ($data): ?>
     <?php require __DIR__ . '/../components/header.php'; ?>
   <?php endif; ?>
   <?php require __DIR__ . '/../' . $template . '.php'; ?>
   <?php if ($data): ?>
-  <dialog aria-labelledby="title">
+  <dialog id="panel-dialog" aria-labelledby="title">
     <button id="close" aria-label="Закрыть">×</button>
     <h2 id="title"></h2>
     <div id="body"></div>
   </dialog>
-  <script type="application/json" id="demo"><?= json_encode($data, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?></script>
+  <dialog id="account-dialog" aria-labelledby="account-dialog-title" aria-describedby="account-dialog-text">
+    <h2 id="account-dialog-title"></h2>
+    <p id="account-dialog-text"></p>
+    <form method="dialog" class="account-dialog-actions">
+      <button id="account-cancel" class="button-secondary" value="cancel" autofocus>Отмена</button>
+      <button id="account-confirm" class="button-red" value="confirm">Подтвердить</button>
+    </form>
+  </dialog>
+  <script type="application/json" id="demo"><?= json_encode(array_diff_key($data, ['donor' => true]), JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?></script>
   <?php endif; ?>
 </body>
 </html>

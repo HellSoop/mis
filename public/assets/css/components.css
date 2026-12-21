@@ -1,0 +1,199 @@
+.account-menu {
+  position: relative;
+}
+
+.account-menu-toggle {
+  border-radius: 24px;
+  transition: color 180ms ease;
+}
+
+.account-menu-toggle svg {
+  width: 16px;
+  transition: transform 200ms ease;
+}
+
+.account-menu-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.account-menu-items {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 186px;
+  padding: 6px;
+  border: 1px solid #efebed;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 10px 24px #42152419;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-7px);
+  transition: transform 200ms ease, opacity 200ms ease, visibility 0s 200ms;
+}
+
+.account-menu-items:not([inert]) {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+
+.account-menu-items > * {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.account-menu-items [data-account-action] {
+  color: #ba1834;
+}
+
+.account-menu-items > :is(:hover, :focus-visible, [aria-current]) {
+  background: #fff0f2;
+  color: #ba1834;
+}
+
+.switch {
+  width: fit-content;
+  gap: 14px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.switch input {
+  appearance: none;
+  flex: none;
+  width: 50px;
+  margin: 0;
+  border-radius: 20px;
+  padding: 4px;
+  background: #85818b;
+  cursor: pointer;
+  transition: background-color 240ms ease;
+}
+
+.switch input::before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 5px #52102a33;
+  transform: translateX(0);
+  transition: transform 240ms ease;
+}
+
+.switch input:checked { background: var(--red) }
+.switch input:checked::before { transform: translateX(22px) }
+
+.button-red,
+.button-secondary {
+  min-height: 44px;
+  justify-content: center;
+  padding: 9px 16px;
+  border-radius: 12px;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.button-red {
+  background: #c91c39;
+  color: white;
+}
+
+.button-red:hover {
+  background: #a91530;
+  color: white;
+}
+
+.button-secondary {
+  background: #f5f2f4;
+}
+
+.button-secondary:hover {
+  background: #eee8ec;
+  color: var(--ink);
+}
+
+:is(.switch input, .account-menu-toggle, .account-menu-items > *, .button-red, .button-secondary):focus-visible {
+  outline: 2px solid #a91632;
+  outline-offset: 3px;
+}
+
+#account-dialog {
+  padding: clamp(20px, 5vw, 32px);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 220ms ease, transform 220ms ease, display 220ms allow-discrete, overlay 220ms allow-discrete;
+}
+
+#account-dialog[open] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#account-dialog::backdrop {
+  background: #24121b00;
+  transition: background-color 220ms ease, display 220ms allow-discrete, overlay 220ms allow-discrete;
+}
+
+#account-dialog[open]::backdrop {
+  background: #24121b66;
+}
+
+@starting-style {
+  #account-dialog[open] {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  #account-dialog[open]::backdrop {
+    background: #24121b00;
+  }
+}
+
+#account-dialog h2 {
+  margin: 0;
+}
+
+#account-dialog p {
+  padding: 12px 0 22px;
+  border: 0;
+  color: #625962;
+}
+
+.account-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.account-dialog-actions button {
+  width: auto;
+  padding: 9px 16px;
+  border: 0;
+}
+
+.account-dialog-actions [hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-menu-toggle,
+  .account-menu-toggle svg,
+  .account-menu-items,
+  .account-menu-items > *,
+  .switch input,
+  .switch input::before,
+  .button-red,
+  .button-secondary,
+  #account-dialog,
+  #account-dialog::backdrop {
+    transition: none;
+  }
+}

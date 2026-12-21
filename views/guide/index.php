@@ -3,8 +3,8 @@ $sections = require __DIR__ . '/../../mocks/guide.php';
 ?>
 <main class="wrap guide">
   <h1>Памятка донора</h1>
-  <label class="mode">
-    <input id="adaptive" type="checkbox" role="switch" checked>
+  <label class="switch guide-mode">
+    <input id="adaptive" type="checkbox" role="switch" <?= $data['donor']['guide_adaptive'] ? 'checked' : '' ?>>
     Адаптивный режим памятки
   </label>
   <div id="sections">
