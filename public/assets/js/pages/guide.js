@@ -1,7 +1,6 @@
 const mode = document.querySelector('#adaptive');
 const sections = document.querySelector('#sections');
 const fullOrder = [...sections.children];
-const backTop = document.querySelector('#back-top');
 
 function showGuide() {
   const preferred = demo.donations ? 'next' : 'first';
@@ -13,16 +12,4 @@ function showGuide() {
 
 bindDemoPreference(mode, 'guideAdaptive', showGuide);
 
-function updateBackButton() {
-  backTop.inert = mode.getBoundingClientRect().bottom > 0;
-}
-
-window.addEventListener('scroll', updateBackButton, { passive: true });
-window.addEventListener('resize', updateBackButton);
-updateBackButton();
-
-backTop.addEventListener('click', () => {
-  mode.focus({ preventScroll: true });
-  window.scrollTo(0, 0);
-  updateBackButton();
-});
+bindBackToTop(mode, mode);

@@ -1,38 +1,88 @@
 const type = byId('type');
 const booking = byId('booking');
-
-// TODO: заменить локальное состояние макета запросами к серверу.
-let visit = null;
+const visitDialog = byId('visit-dialog');
+const form = byId('visit-form');
+const visitType = byId('visit-type');
+const center = byId('visit-center');
+const submitVisit = byId('submit-visit');
+const dayLabel = new Intl.DateTimeFormat('ru', {day:'numeric', month:'short', weekday:'short'});
+const fullDate = new Intl.DateTimeFormat('ru', {day:'numeric', month:'long', year:'numeric'});
 
 function renderVisit() {
-  byId('count').textContent = unread || '';
+  const visit = localStorage.getItem('demo.visit');
   byId('status').textContent = visit || 'Вы уже можете записаться на следующую донацию.';
   booking.textContent = visit ? 'Отменить запись' : 'Записаться';
   if (!visit) booking.insertAdjacentHTML('beforeend', '<svg><use href="#arrow"/></svg>');
 }
 
-function updateVisit(next) {
-  demo.messages.unshift(next ? 'Вы записаны. ' + next : 'Запись отменена. ' + visit);
-  visit = next;
-  unread++;
-  renderVisit();
-  dialog.close();
+function availableDays() {
+  return demo.schedule[center.value]?.[visitType.value] || {};
 }
 
+function renderOptions(container, name, values, format) {
+  container.replaceChildren();
+  for (const value of values) {
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = name;
+    radio.value = value;
+    const caption = document.createElement('span');
+    caption.textContent = format(value);
+    label.append(radio, caption);
+    container.append(label);
+  }
+}
+
+function updateDays() {
+  const days = Object.keys(availableDays());
+  renderOptions(byId('days'), 'day', days, day => dayLabel.format(new Date(day + 'T12:00:00')));
+  byId('day-group').hidden = !days.length;
+  byId('times').replaceChildren();
+  byId('time-group').hidden = true;
+  submitVisit.disabled = true;
+}
+center.onchange = visitType.onchange = updateDays;
+byId('days').onchange = event => {
+  renderOptions(byId('times'), 'time', availableDays()[event.target.value], time => time);
+  byId('time-group').hidden = false;
+  submitVisit.disabled = true;
+};
+byId('times').onchange = () => { submitVisit.disabled = false; };
+byId('cancel-visit-form').onclick = () => visitDialog.close();
+form.onsubmit = event => {
+  event.preventDefault();
+  const values = new FormData(form);
+  const day = values.get('day');
+  const time = values.get('time');
+  if (!availableDays()[day]?.includes(time)) return;
+  if (!localStorage.getItem('demo.visit')) {
+    const visit = [visitType.value, center.value, fullDate.format(new Date(day + 'T12:00:00')), time].join(' · ');
+    localStorage.setItem('demo.visit', visit);
+    type.value = visitType.value;
+    addVisitMessage('appointment', 'Вы записаны на донацию', visit);
+  }
+  visitDialog.close();
+  renderVisit();
+};
 booking.onclick = () => {
+  const visit = localStorage.getItem('demo.visit');
   if (visit) {
-    openPanel('Отменить запись?', [visit], 'Отменить запись', () => updateVisit(null));
+    openPanel('Отменить запись?', [visit], 'Отменить запись', () => {
+      if (localStorage.getItem('demo.visit') === visit) {
+        localStorage.removeItem('demo.visit');
+        addVisitMessage('cancellation', 'Заявка отменена', visit);
+      }
+      dialog.close();
+      renderVisit();
+    });
     return;
   }
-  openPanel('Запись на донацию', [type.value + ' · ' + demo.center, 'Выберите время визита']);
-  const form = document.createElement('form');
-  for (const slot of demo.slots) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = slot;
-    button.onclick = () => updateVisit([type.value, slot, demo.center].join(' · '));
-    form.append(button);
-  }
-  content.append(form);
+  form.reset();
+  visitType.value = type.value;
+  updateDays();
+  visitDialog.showModal();
 };
 renderVisit();
+window.addEventListener('pageshow', renderVisit);
+window.addEventListener('storage', renderVisit);

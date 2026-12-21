@@ -1,4 +1,4 @@
-  <main class="wrap">
+<main class="wrap">
     <section class="hero">
       <h1 id="greeting">Здравствуйте, <?= $escape($data['donor']['first_name']) ?>!</h1>
       <p id="status" aria-live="polite"></p>
@@ -13,7 +13,7 @@
     </section>
     <div class="heading">
       <h2>Ваш вклад</h2>
-      <button class="link" data-panel="stats">Вся статистика <svg><use href="#arrow"/></svg></button>
+      <a class="link" href="/statistics">Вся статистика <svg><use href="#arrow"/></svg></a>
     </div>
     <section class="cards" aria-label="Показатели донора">
       <article><span class="icon"><svg><use href="#drop"/></svg></span><div><strong id="total"><?= $escape($data['donations']) ?></strong>Донаций</div></article>
@@ -30,3 +30,4 @@
       <a class="link" href="/guide">Читать памятку <svg><use href="#arrow"/></svg></a>
     </aside>
   </main>
+<?php require __DIR__ . '/../appointments/create.php'; ?>

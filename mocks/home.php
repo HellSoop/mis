@@ -1,16 +1,20 @@
 <?php
 // TODO: удалить файл и его подключение после подключения PHP и PostgreSQL.
 // Все данные и доступность записи в макете вымышлены.
+$history = require __DIR__ . '/history.php';
 return [
     'donor' => require __DIR__ . '/donor.php',
-    'donations' => 12,
-    'recipients' => 18,
-    'credited' => 12,
+    'donations' => count($history),
+    'recipients' => count(array_unique(array_merge(...array_column($history, 'recipients')))) ?: null,
+    'credited' => count($history),
     'goal' => 40,
     'types' => ['Цельная кровь', 'Плазма', 'Тромбоциты', 'Эритроциты', 'Гранулоциты', 'Комбинированная'],
-    'history' => ['10 октября 2026', '5 августа 2026', '1 июня 2026'],
-    'center' => 'Центр крови им. О. К. Гаврилова',
-    'slots' => ['23 декабря 2026, 09:00', '24 декабря 2026, 11:30'],
     'tip' => 'Возьмите с собой паспорт. Перед визитом проверьте адрес и часы работы пункта сдачи.',
-    'messages' => ['Интервал между донациями истёк. Вы можете записаться на сдачу крови.']
+    'messages' => require __DIR__ . '/notifications.php',
+    'notificationTypes' => [
+        'notifyIntervalEnd' => 'Окончание интервала',
+        'appointment' => 'Оформление заявки',
+        'cancellation' => 'Отмена заявки',
+        'deferral' => 'Окончание медотвода',
+    ],
 ];

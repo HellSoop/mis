@@ -4,15 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Донор — <?= $escape($title) ?></title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/brand.svg">
   <link rel="stylesheet" href="/assets/css/base.css">
   <?php if ($data): ?>
     <link rel="stylesheet" href="/assets/css/components.css">
     <script defer src="/assets/js/main.js"></script>
+    <script defer src="/assets/js/components/notifications.js"></script>
   <?php endif; ?>
   <?php if ($template === 'guide/index'): ?>
     <link rel="stylesheet" href="/assets/css/pages/guide.css">
     <script defer src="/assets/js/pages/guide.js"></script>
+  <?php elseif ($template === 'notifications/index'): ?>
+    <link rel="stylesheet" href="/assets/css/pages/guide.css">
+    <link rel="stylesheet" href="/assets/css/pages/notifications.css">
+    <script defer src="/assets/js/pages/notifications.js"></script>
+  <?php elseif ($template === 'statistics/index'): ?>
+    <link rel="stylesheet" href="/assets/css/pages/statistics.css">
+    <script defer src="/assets/js/pages/statistics.js"></script>
   <?php elseif ($template === 'home/donor'): ?>
+    <link rel="stylesheet" href="/assets/css/pages/appointments.css">
     <script defer src="/assets/js/pages/home.js"></script>
   <?php elseif ($template === 'profile/index'): ?>
     <link rel="stylesheet" href="/assets/css/pages/profile.css">

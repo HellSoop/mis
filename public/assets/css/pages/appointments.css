@@ -1,0 +1,19 @@
+#visit-dialog { width: min(94%, 740px); padding: clamp(20px, 4vw, 36px); max-height: 90dvh; overflow-y: auto }
+#visit-title { margin: 0 0 24px; font-size: clamp(24px, 4vw, 32px) }
+.visit-fields { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px }
+.visit-fields label { display: grid; min-width: 0; gap: 8px; font-weight: 600 }
+.visit-fields select { width: 100%; padding: 12px; border: 1px solid #e1d8dc; border-radius: 12px; background: #fcfafb; font-size: 15px }
+#visit-form fieldset { border: 0; margin: 22px 0 0; padding: 0; min-width: 0 }
+#visit-form legend { font-weight: 700; margin-bottom: 12px }
+#days, #times { display: flex; flex-wrap: wrap; gap: 8px }
+#visit-form fieldset label { position: relative; cursor: pointer }
+#visit-form fieldset input { position: absolute; opacity: 0; width: 1px; height: 1px }
+#visit-form fieldset span { display: block; padding: 12px 16px; border-radius: 12px; background: #f7f3f5; font-weight: 600; transition: background-color .18s, color .18s }
+#visit-form fieldset label:hover span { background: #ffeaee }
+#visit-form input:checked + span { background: #c91c39; color: white }
+#visit-form input:focus-visible + span { outline: 2px solid #a91632; outline-offset: 2px }
+.visit-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 26px; padding-top: 16px; border-top: 1px solid #efebed }
+.visit-footer button { width: auto; padding: 10px 18px; border: 0 }
+.visit-footer button:disabled { background: #eee9ec; color: #777078; cursor: default }
+@media (max-width: 620px) { .visit-fields { grid-template-columns: 1fr } }
+@media (prefers-reduced-motion: reduce) { #visit-form fieldset span { transition: none } }

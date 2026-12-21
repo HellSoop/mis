@@ -2,7 +2,7 @@ const byId = id => document.getElementById(id);
 const demo = JSON.parse(byId('demo').textContent);
 const dialog = byId('panel-dialog');
 const content = byId('body');
-let unread = demo.messages.length;
+
 
 function openPanel(title, lines, action, callback) {
   byId('title').textContent = title;
@@ -22,22 +22,6 @@ function openPanel(title, lines, action, callback) {
   dialog.showModal();
 }
 
-const panels = {
-  stats() {
-    openPanel('Последние донации', demo.history.map(date => date + ' · Цельная кровь · ' + demo.center));
-  },
-  notifications() {
-    openPanel('Уведомления', demo.messages, unread ? 'Отметить все прочитанными' : '', () => {
-      unread = 0;
-      byId('count').textContent = '';
-      dialog.close();
-    });
-  }
-};
-
-for (const button of document.querySelectorAll('[data-panel]')) {
-  button.onclick = panels[button.dataset.panel];
-}
 byId('close').onclick = () => dialog.close();
 
 const menuToggle = byId('account-menu-toggle');
@@ -138,5 +122,22 @@ function bindDemoPreference(input, name, onChange = () => {}) {
   });
   window.addEventListener('storage', event => {
     if (event.key === key || event.key === null) restorePreference();
+  });
+}
+
+function bindBackToTop(anchor, focusTarget) {
+  const backTop = byId('back-top');
+  function updateBackButton() {
+    backTop.inert = anchor.getBoundingClientRect().bottom > 0;
+  }
+
+  window.addEventListener('scroll', updateBackButton, { passive: true });
+  window.addEventListener('resize', updateBackButton);
+  updateBackButton();
+
+  backTop.addEventListener('click', () => {
+    focusTarget.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    updateBackButton();
   });
 }

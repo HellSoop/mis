@@ -21,7 +21,7 @@ $fieldGroups = [
 <main class="wrap profile-page">
   <div class="profile-page-heading">
     <h1>Профиль</h1>
-    <button class="link" type="button" data-panel="stats"><svg aria-hidden="true"><use href="#chart"/></svg>Статистика</button>
+    <a class="link" href="/statistics"><svg aria-hidden="true"><use href="#chart"/></svg>Статистика</a>
   </div>
 
   <div class="profile-layout">
@@ -56,10 +56,6 @@ $fieldGroups = [
         <label class="switch">
           <input type="checkbox" name="guide_adaptive" role="switch" data-demo-preference="guideAdaptive" <?= $donor['guide_adaptive'] ? 'checked' : '' ?>>
           Адаптивный режим памятки
-        </label>
-        <label class="switch">
-          <input type="checkbox" name="notify_interval_end" role="switch" data-demo-preference="notifyIntervalEnd" <?= $donor['notify_interval_end'] ? 'checked' : '' ?>>
-          Уведомлять об окончании интервала
         </label>
       </div>
 
