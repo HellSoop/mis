@@ -1,0 +1,93 @@
+* { box-sizing: border-box }
+:root { --red: #e3203d; --ink: #25222b }
+body { margin: 0; background: #faf9fa; color: var(--ink); font: 16px "Segoe UI", Arial, sans-serif }
+button, select, a { color: inherit; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none }
+button, select { border: 0; padding: 0; background: none }
+button, a, label, .bar, nav, .actions, .heading, article, aside { display: flex; align-items: center; gap: 10px }
+button:hover, a:hover { color: var(--red) }
+svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
+.symbols { position: absolute; width: 0; height: 0 }
+.wrap { width: min(1180px, 91%); margin: auto }
+header { background: white; border-bottom: 1px solid #efedef }
+.bar { height: 84px; gap: 28px }
+.brand { font-size: 30px; letter-spacing: -1.3px; font-weight: 750; gap: 7px }
+.brand svg { width: 37px; height: 42px; color: var(--red) }
+nav { margin: 0 auto; gap: 36px; height: 100%; color: #58545e }
+nav a { height: 100%; color: var(--red); box-shadow: inset 0 -3px }
+.bell { position: relative; padding: 9px }
+.bell svg { width: 24px; height: 24px }
+#count:not(:empty) { position: absolute; right: 0; top: 0; background: var(--red); color: white; font-size: 11px; border-radius: 20px; padding: 1px 5px; border: 2px solid white }
+#avatar { display: grid; place-items: center; background: #ffe4e5; color: #ce233a; border-radius: 50%; width: 42px; height: 42px }
+.profile svg { width: 16px }
+.hero { position: relative; isolation: isolate; overflow: hidden; margin-top: 32px; border-radius: 30px; padding: 0 5%; height: clamp(320px, 29vw, 374px); display: flex; flex-direction: column; justify-content: center; background: linear-gradient(110deg,#d61136,#fa3941 62%); color: white }
+.hero::before { content: ""; position: absolute; inset: 0 0 0 auto; width: min(54%, 560px); background: url(../images/heart.png) right center / 100% 100% no-repeat; mask-image: linear-gradient(90deg, transparent, black 26%); z-index: -1 }
+h1,h2,p { margin: 0 }
+h1 { font-size: clamp(38px, 4vw, 56px); letter-spacing: -.045em; line-height: 1.15 }
+.hero p { font-size: 20px; margin: 14px 0 36px; max-width: 57% }
+.actions { gap: 14px }
+.actions > *, .primary { height: 56px; padding: 0 24px; border-radius: 16px; justify-content: center }
+.actions label { position: relative; border: 1px solid #ffffff85; background: #ffffff19; min-width: 252px; justify-content: space-between }
+select { position: absolute; inset: 0; width: 100%; appearance: none; padding: 0 42px 0 52px }
+option { color: var(--ink) }
+#booking { color: #d91a35; background: white; gap: 18px }
+#booking:hover { background: #fff0ef }
+.heading { justify-content: space-between; margin: 36px 0 20px }
+h2 { font-size: 30px; letter-spacing: -.035em }
+.link { color: var(--red); font-size: 15px; flex-shrink: 0 }
+.link:hover { text-decoration: underline }
+.cards { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 20px }
+article, aside { padding: 28px; border-radius: 22px; gap: 20px }
+article { background: white; border: 1px solid #efebed; box-shadow: 0 5px 16px #42203205; color: #716d77; min-height: 146px }
+.icon { flex: none; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 19px; background: #ffeaec; color: var(--red) }
+.icon svg { width: 32px; height: 32px }
+.pink { background: #ffeaf3; color: #e24c88 }
+.gold { background: #fff1dd; color: #f48821 }
+strong, b { display: block; color: var(--ink); margin-bottom: 6px }
+strong { font-size: 38px; line-height: 1.1 }
+b { font-size: 18px }
+.ring { flex: none; margin-left: auto; width: 76px; height: 76px; display: grid; place-items: center; color: var(--ink); font-weight: 700; border-radius: 50%; background: radial-gradient(white 56%,transparent 58%), conic-gradient(#ff893c var(--value),#ffede0 0) }
+aside { background: linear-gradient(105deg,#ffeaec,#fff1e5); margin: 24px 0 44px; padding-block: 24px }
+aside .icon { background: #ffffffb0 }
+aside p { color: #63565a; line-height: 1.5 }
+aside button { margin-left: auto }
+dialog { width: min(92%,460px); padding: 32px; border-radius: 22px; border: none; color: inherit }
+dialog::backdrop { background: #24121b66 }
+dialog h2 { margin-right: 28px; font-size: 25px }
+dialog p, dialog form button { padding: 15px 0; line-height: 1.55; border-bottom: 1px solid #eee; width: 100% }
+#close { position: absolute; right: 20px; top: 16px; font-size: 28px }
+.primary { background: var(--red); color: white; margin-top: 18px }
+.primary:hover { color: white; background: #bc1931 }
+@media(max-width:1050px) {
+  .cards { grid-template-columns: repeat(2,1fr) }
+  .honor { grid-column: 1/-1 }
+  article { min-height: 110px; padding: 18px }
+  .bar, nav { gap: 18px }
+  #name { display: none }
+  .hero::before { width: 48% }
+  .actions > * { padding-inline: 14px }
+}
+@media(max-width:800px) {
+  .bar { flex-wrap: wrap; height: auto; padding-top: 12px; row-gap: 6px }
+  nav { order: 4; width: 100%; justify-content: space-around; height: 48px; font-size: 14px; gap: 4px }
+  .bell { margin-left: auto }
+  .hero { height: auto; padding: 24px; margin-top: 18px; border-radius: 22px }
+  .hero::before { width: 100%; height: 61vw; mask-image: linear-gradient(black 75%, transparent) }
+  h1 { margin-top: 52vw; font-size: clamp(24px, 7vw, 36px) }
+  .hero p { max-width: none; font-size: 17px; margin: 10px 0 22px }
+  .actions, aside { align-items: stretch; flex-direction: column }
+  .actions > * { height: 50px }
+  .actions label { min-width: 0 }
+  select { padding-inline: 40px 30px; font-size: 15px }
+  .heading { margin: 24px 0 14px }
+  h2 { font-size: 24px }
+  .cards { gap: 12px }
+  article, aside { gap: 12px; padding: 16px; font-size: 14px }
+  article:not(.honor) { align-items: start; flex-direction: column }
+  .icon { width: 42px; height: 42px; border-radius: 13px }
+  .icon svg { width: 24px; height: 24px }
+  .ring { width: 62px; height: 62px }
+  b { font-size: 16px }
+  aside { margin-top: 14px }
+  aside button { margin: 0 }
+  nav svg, aside .icon { display: none }
+}
