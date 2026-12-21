@@ -27,12 +27,6 @@
     <aside>
       <span class="icon"><svg><use href="#book"/></svg></span>
       <div><b>Совет для вас</b><p id="tip"><?= $escape($data['tip']) ?></p></div>
-      <button class="link" data-panel="guide">Читать памятку <svg><use href="#arrow"/></svg></button>
+      <a class="link" href="/guide">Читать памятку <svg><use href="#arrow"/></svg></a>
     </aside>
   </main>
-  <dialog aria-labelledby="title">
-    <button id="close" aria-label="Закрыть">×</button>
-    <h2 id="title"></h2>
-    <div id="body"></div>
-  </dialog>
-  <script type="application/json" id="demo"><?= json_encode($data, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?></script>

@@ -5,7 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Донор — <?= $escape($title) ?></title>
   <link rel="stylesheet" href="/assets/css/base.css">
-  <?php if ($template === 'home/donor'): ?>
+  <?php if ($data): ?>
+    <script defer src="/assets/js/main.js"></script>
+  <?php endif; ?>
+  <?php if ($template === 'guide/index'): ?>
+    <link rel="stylesheet" href="/assets/css/pages/guide.css">
+    <script defer src="/assets/js/pages/guide.js"></script>
+  <?php elseif ($template === 'home/donor'): ?>
     <script defer src="/assets/js/pages/home.js"></script>
   <?php endif; ?>
 </head>
@@ -24,5 +30,13 @@
     <?php require __DIR__ . '/../components/header.php'; ?>
   <?php endif; ?>
   <?php require __DIR__ . '/../' . $template . '.php'; ?>
+  <?php if ($data): ?>
+  <dialog aria-labelledby="title">
+    <button id="close" aria-label="Закрыть">×</button>
+    <h2 id="title"></h2>
+    <div id="body"></div>
+  </dialog>
+  <script type="application/json" id="demo"><?= json_encode($data, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?></script>
+  <?php endif; ?>
 </body>
 </html>

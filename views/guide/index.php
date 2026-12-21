@@ -1,0 +1,24 @@
+<?php
+$sections = require __DIR__ . '/../../mocks/guide.php';
+?>
+<main class="wrap guide">
+  <h1>Памятка донора</h1>
+  <label class="mode">
+    <input id="adaptive" type="checkbox" role="switch" checked>
+    Адаптивный режим памятки
+  </label>
+  <div id="sections">
+    <?php foreach ($sections as $section): ?>
+      <section class="guide-block" data-topic="<?= $escape($section['topic']) ?>">
+        <h2><?= $escape($section['title']) ?></h2>
+        <?php foreach ($section['articles'] as $heading => $text): ?>
+          <h3><?= $escape($heading) ?></h3>
+          <p><?= $escape($text) ?></p>
+        <?php endforeach; ?>
+      </section>
+    <?php endforeach; ?>
+  </div>
+  <button id="back-top" type="button" aria-label="Вернуться к началу памятки" inert>
+    <svg aria-hidden="true"><use href="#arrow"/></svg>
+  </button>
+</main>

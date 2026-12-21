@@ -1,0 +1,107 @@
+.guide {
+  max-width: 1000px;
+  padding: 36px 0 96px;
+}
+
+.guide h1 {
+  font-size: clamp(30px, 4vw, 42px);
+}
+
+.mode {
+  width: fit-content;
+  margin: 20px 0 28px;
+  gap: 14px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.mode input {
+  appearance: none;
+  flex: none;
+  width: 50px;
+  margin: 0;
+  border-radius: 20px;
+  padding: 4px;
+  background: #85818b;
+  cursor: pointer;
+  transition: background-color 240ms ease;
+}
+
+.mode input::before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 5px #52102a33;
+  transform: translateX(0);
+  transition: transform 240ms ease;
+}
+
+.mode input:checked { background: var(--red) }
+.mode input:checked::before { transform: translateX(22px) }
+
+.guide-block {
+  margin-bottom: 24px;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: 22px;
+  background: white;
+  border: 1px solid #efebed;
+  box-shadow: 0 5px 16px #42203205;
+}
+
+.guide-block h2 {
+  color: #ce1937;
+  font-size: clamp(22px, 3vw, 28px);
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ffb59d;
+}
+
+.guide-block h3 {
+  margin: 24px 0 8px;
+  color: var(--ink);
+  font-size: clamp(18px, 2vw, 21px);
+  letter-spacing: -.02em;
+}
+
+.guide-block p {
+  line-height: 1.65;
+  color: #554f59;
+}
+
+#back-top {
+  --back-top-offset: calc(22px + env(safe-area-inset-bottom));
+  position: fixed;
+  bottom: var(--back-top-offset);
+  left: 50%;
+  transform: translate(-50%, calc(100% + var(--back-top-offset)));
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 320ms ease, opacity 240ms ease, visibility 0s 320ms;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--red);
+  color: white;
+  box-shadow: 0 5px 18px #aa123c40;
+}
+
+#back-top:not([inert]) {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+#back-top:hover { background: #bc1931 }
+#back-top svg { transform: rotate(-90deg); width: 26px; height: 26px }
+
+@media (prefers-reduced-motion: reduce) {
+  .mode input,
+  .mode input::before,
+  #back-top {
+    transition: none;
+  }
+}

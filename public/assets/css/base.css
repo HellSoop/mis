@@ -13,7 +13,7 @@ header { background: white; border-bottom: 1px solid #efedef }
 .brand { font-size: 30px; letter-spacing: -1.3px; font-weight: 750; gap: 7px }
 .brand svg { width: 37px; height: 42px; color: var(--red) }
 nav { margin: 0 auto; gap: 36px; height: 100%; color: #58545e }
-nav a { height: 100%; color: var(--red); box-shadow: inset 0 -3px }
+nav a[aria-current] { height: 100%; color: var(--red); box-shadow: inset 0 -3px }
 .bell { position: relative; padding: 9px }
 .bell svg { width: 24px; height: 24px }
 #count:not(:empty) { position: absolute; right: 0; top: 0; background: var(--red); color: white; font-size: 11px; border-radius: 20px; padding: 1px 5px; border: 2px solid white }
@@ -49,7 +49,7 @@ b { font-size: 18px }
 aside { background: linear-gradient(105deg,#ffeaec,#fff1e5); margin: 24px 0 44px; padding-block: 24px }
 aside .icon { background: #ffffffb0 }
 aside p { color: #63565a; line-height: 1.5 }
-aside button { margin-left: auto }
+aside .link { margin-left: auto }
 dialog { width: min(92%,460px); padding: 32px; border-radius: 22px; border: none; color: inherit }
 dialog::backdrop { background: #24121b66 }
 dialog h2 { margin-right: 28px; font-size: 25px }
@@ -88,6 +88,6 @@ dialog p, dialog form button { padding: 15px 0; line-height: 1.55; border-bottom
   .ring { width: 62px; height: 62px }
   b { font-size: 16px }
   aside { margin-top: 14px }
-  aside button { margin: 0 }
+  aside .link { margin: 0 }
   nav svg, aside .icon { display: none }
 }
