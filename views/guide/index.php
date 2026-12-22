@@ -3,10 +3,10 @@ $sections = require __DIR__ . '/../../mocks/guide.php';
 ?>
 <main class="wrap guide">
   <h1>Памятка донора</h1>
-  <label class="switch guide-mode">
+  <?php if ($donor): ?><label class="switch guide-mode">
     <input id="adaptive" type="checkbox" role="switch" <?= $data['donor']['guide_adaptive'] ? 'checked' : '' ?>>
     Адаптивный режим памятки
-  </label>
+  </label><?php endif; ?>
   <div id="sections">
     <?php foreach ($sections as $section): ?>
       <section class="guide-block" data-topic="<?= $escape($section['topic']) ?>">
@@ -18,7 +18,7 @@ $sections = require __DIR__ . '/../../mocks/guide.php';
       </section>
     <?php endforeach; ?>
   </div>
-  <button id="back-top" type="button" aria-label="Вернуться к началу памятки" inert>
+  <?php if ($donor): ?><button id="back-top" type="button" aria-label="Вернуться к началу памятки" inert>
     <svg aria-hidden="true"><use href="#arrow"/></svg>
-  </button>
+  </button><?php endif; ?>
 </main>

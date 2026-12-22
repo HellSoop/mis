@@ -1,0 +1,1 @@
+<main class="wrap"><section class="hero"><h1>Кабинет донора</h1><p>Планируйте визиты в центр крови и следите за историей своих донаций.</p><div class="actions"><a class="auth-primary" href="/register">Создать личный кабинет</a></div></section><div class="heading"><a class="link" href="/guide">Как стать донором →</a></div></main>

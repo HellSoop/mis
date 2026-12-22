@@ -1,6 +1,6 @@
 // TODO: заменить локальное состояние макета данными текущего аккаунта.
 function readDemoList(key) {
-  return JSON.parse(localStorage.getItem('demo.' + key) || '[]');
+  return JSON.parse(localStorage.getItem(`demo.${document.body.dataset.donor}.` + key) || '[]');
 }
 
 function inboxMessages() {
@@ -15,11 +15,11 @@ function updateBell() {
 }
 
 function addVisitMessage(kind, title, visit) {
-  if (localStorage.getItem('demo.' + kind) === 'false') return;
+  if (localStorage.getItem(`demo.${document.body.dataset.donor}.` + kind) === 'false') return;
   const messages = readDemoList('visitMessages');
   const date = new Date().toLocaleDateString('ru', {day:'numeric', month:'long'});
   messages.unshift([crypto.randomUUID(), date, title, visit, title + '. ' + visit + '.']);
-  localStorage.setItem('demo.visitMessages', JSON.stringify(messages));
+  localStorage.setItem(`demo.${document.body.dataset.donor}.visitMessages`, JSON.stringify(messages));
   updateBell();
 }
 

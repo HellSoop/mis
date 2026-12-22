@@ -66,6 +66,7 @@ const accountActions = {
 
 for (const button of document.querySelectorAll('[data-account-action]')) {
   button.addEventListener('click', () => {
+    accountDialog.dataset.action = button.dataset.accountAction;
     accountDialogTrigger = accountMenu.contains(button) ? menuToggle : button;
     const [title, description, confirmLabel] = accountActions[button.dataset.accountAction];
     accountDialogTitle.textContent = title;
@@ -82,6 +83,11 @@ for (const button of document.querySelectorAll('[data-account-action]')) {
 accountDialog.querySelector('form').addEventListener('submit', event => {
   if (event.submitter?.value !== 'confirm') return;
 
+  if (accountDialog.dataset.action === 'logout') {
+    event.preventDefault();
+    byId('logout-form').requestSubmit();
+    return;
+  }
   // TODO: вызывать обработчик подтверждённого действия после подключения аккаунтов.
   event.preventDefault();
   accountDialogTitle.textContent = 'Демонстрационный режим';
@@ -96,7 +102,7 @@ accountDialog.addEventListener('close', () => accountDialogTrigger?.focus());
 
 // TODO: сохранять настройки через профиль текущего донора.
 function bindDemoPreference(input, name, onChange = () => {}) {
-  const key = 'demo.' + name;
+  const key = `demo.${document.body.dataset.donor}.` + name;
 
   function restorePreference() {
     try {

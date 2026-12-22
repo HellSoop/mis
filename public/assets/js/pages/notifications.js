@@ -19,7 +19,7 @@ function renderMessages() {
     card.onclick = () => {
       const current = new Set(readDemoList('readMessages'));
       current.add(id);
-      localStorage.setItem('demo.readMessages', JSON.stringify([...current]));
+      localStorage.setItem(`demo.${document.body.dataset.donor}.readMessages`, JSON.stringify([...current]));
       card.dataset.read = 'true';
       meta.textContent = date + ' · Прочитано';
       updateBell();
@@ -33,7 +33,7 @@ function renderMessages() {
 }
 
 readAll.onclick = () => {
-  localStorage.setItem('demo.readMessages', JSON.stringify(inboxMessages().map(([id]) => id)));
+  localStorage.setItem(`demo.${document.body.dataset.donor}.readMessages`, JSON.stringify(inboxMessages().map(([id]) => id)));
   renderMessages();
 };
 byId('settings').onclick = () => prefs.showModal();

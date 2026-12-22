@@ -11,6 +11,11 @@ final class Router
         $this->routes[$path]['GET'] = $handler;
     }
 
+    public function post(string $path, callable $handler): void
+    {
+        $this->routes[$path]['POST'] = $handler;
+    }
+
     public function dispatch(string $method, string $path): void
     {
         $handlers = $this->routes[$path] ?? [];
@@ -22,7 +27,7 @@ final class Router
 
         $handler = $handlers[$method === 'HEAD' ? 'GET' : $method] ?? null;
         if (!$handler) {
-            header('Allow: GET, HEAD');
+            header('Allow: ' . implode(', ', array_keys($handlers)) . (isset($handlers['GET']) ? ', HEAD' : ''));
             http_response_code(405);
             return;
         }

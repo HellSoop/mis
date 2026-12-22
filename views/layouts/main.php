@@ -1,19 +1,21 @@
 <!doctype html>
 <html lang="ru">
 <head>
+  <link rel="stylesheet" href="/assets/css/pages/auth.css">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Донор — <?= $escape($title) ?></title>
   <link rel="icon" type="image/svg+xml" href="/assets/icons/brand.svg">
   <link rel="stylesheet" href="/assets/css/base.css">
-  <?php if ($data): ?>
+  <?php if ($donor): ?>
     <link rel="stylesheet" href="/assets/css/components.css">
+    <script defer src="/assets/js/session.js"></script>
     <script defer src="/assets/js/main.js"></script>
     <script defer src="/assets/js/components/notifications.js"></script>
   <?php endif; ?>
   <?php if ($template === 'guide/index'): ?>
     <link rel="stylesheet" href="/assets/css/pages/guide.css">
-    <script defer src="/assets/js/pages/guide.js"></script>
+    <?php if ($donor): ?><script defer src="/assets/js/pages/guide.js"></script><?php endif; ?>
   <?php elseif ($template === 'notifications/index'): ?>
     <link rel="stylesheet" href="/assets/css/pages/guide.css">
     <link rel="stylesheet" href="/assets/css/pages/notifications.css">
@@ -29,7 +31,7 @@
     <script defer src="/assets/js/pages/profile.js"></script>
   <?php endif; ?>
 </head>
-<body>
+<body<?php if ($donor): ?> data-donor="<?= $escape($donor['id']) ?>" data-csrf="<?= $escape($csrf) ?>" data-remaining="<?= \App\Core\Session::$remaining ?>"<?php endif; ?>>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="drop" viewBox="0 0 24 24"><path d="M12 2C10 6 4.5 10 4.5 15a7.5 7.5 0 0 0 15 0C19.5 10 14 6 12 2Z"/><path d="M8 15a4 4 0 0 0 3 4"/></symbol>
     <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/></symbol>
@@ -46,11 +48,14 @@
     <symbol id="account-delete" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="profile-edit-icon" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L20 8l-4-4L4 16Zm10-10 4 4m-2-6 2-2 4 4-2 2"/></symbol>
   </svg>
-  <?php if ($data): ?>
+  <?php if ($donor): ?>
     <?php require __DIR__ . '/../components/header.php'; ?>
+  <?php else: ?>
+    <header><div class="wrap bar guest-bar"><a class="brand" href="/"><img src="/assets/icons/brand.svg" alt="" width="37" height="42">Донор</a><nav><a href="/guide">Памятка</a></nav><a class="link" href="/login">Войти</a></div></header>
   <?php endif; ?>
   <?php require __DIR__ . '/../' . $template . '.php'; ?>
-  <?php if ($data): ?>
+  <?php if ($donor): ?>
+  <form id="logout-form" method="post" action="/logout" hidden><input type="hidden" name="csrf" value="<?= $escape($csrf) ?>"></form>
   <dialog id="panel-dialog" aria-labelledby="title">
     <button id="close" aria-label="Закрыть">×</button>
     <h2 id="title"></h2>

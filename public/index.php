@@ -14,6 +14,17 @@ if (PHP_SAPI === 'cli-server' && str_starts_with($path, '/assets/')) {
 
 require dirname(__DIR__) . '/bootstrap.php';
 
+header('Cache-Control: no-store');
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !\App\Core\Csrf::valid()) {
+    http_response_code(403);
+    exit('Форма устарела. Обновите страницу.');
+}
+\App\Core\Session::resume();
+if (!\App\Core\Session::$donor && in_array($path, ['/profile','/statistics','/notifications','/activity','/logout'], true)) {
+    if ($path === '/activity') http_response_code(401);
+    else header('Location: /login', true, 303);
+    exit;
+}
 $router = new Router();
 require dirname(__DIR__) . '/routes/web.php';
 $router->dispatch($_SERVER['REQUEST_METHOD'], $path);

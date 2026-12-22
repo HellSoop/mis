@@ -10,7 +10,7 @@ const dayLabel = new Intl.DateTimeFormat('ru', {day:'numeric', month:'short', we
 const fullDate = new Intl.DateTimeFormat('ru', {day:'numeric', month:'long', year:'numeric'});
 
 function renderVisit() {
-  const visit = localStorage.getItem('demo.visit');
+  const visit = localStorage.getItem(`demo.${document.body.dataset.donor}.visit`);
   byId('status').textContent = visit || 'Вы уже можете записаться на следующую донацию.';
   booking.textContent = visit ? 'Отменить запись' : 'Записаться';
   if (!visit) booking.insertAdjacentHTML('beforeend', '<svg><use href="#arrow"/></svg>');
@@ -64,9 +64,9 @@ form.onsubmit = event => {
   const day = values.get('day');
   const time = values.get('time');
   if (!availableDays()[day]?.includes(time)) return;
-  if (!localStorage.getItem('demo.visit')) {
+  if (!localStorage.getItem(`demo.${document.body.dataset.donor}.visit`)) {
     const visit = [visitType.value, center.value, fullDate.format(new Date(day + 'T12:00:00')), time].join(' · ');
-    localStorage.setItem('demo.visit', visit);
+    localStorage.setItem(`demo.${document.body.dataset.donor}.visit`, visit);
     type.value = visitType.value;
     addVisitMessage('appointment', 'Вы записаны на донацию', visit);
   }
@@ -74,11 +74,11 @@ form.onsubmit = event => {
   renderVisit();
 };
 booking.onclick = () => {
-  const visit = localStorage.getItem('demo.visit');
+  const visit = localStorage.getItem(`demo.${document.body.dataset.donor}.visit`);
   if (visit) {
     openPanel('Отменить запись?', [visit], 'Отменить запись', () => {
-      if (localStorage.getItem('demo.visit') === visit) {
-        localStorage.removeItem('demo.visit');
+      if (localStorage.getItem(`demo.${document.body.dataset.donor}.visit`) === visit) {
+        localStorage.removeItem(`demo.${document.body.dataset.donor}.visit`);
         addVisitMessage('cancellation', 'Заявка отменена', visit);
       }
       dialog.close();

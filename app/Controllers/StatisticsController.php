@@ -11,11 +11,7 @@ final class StatisticsController
         // TODO: заменить моковые показатели расчётами StatisticsService и HonoraryDonorService.
         $mocks = dirname(__DIR__, 2) . '/mocks/';
         $data = require $mocks . 'home.php';
-        $history = require $mocks . 'history.php';
-        foreach ($history as &$donation) {
-            $donation['recipients'] = count($donation['recipients']) ?: null;
-        }
-        unset($donation);
+        $history = [];
         $data['history'] = $history;
         $data['awards'] = [
             ['title' => 'Почётный донор России', 'count' => $data['credited'], 'goal' => $data['goal']],
@@ -23,10 +19,10 @@ final class StatisticsController
         ];
         $data['metrics'] = [
             ['drop', 'Донаций', $data['donations']],
-            ['calendar', 'Лет донорства', 3],
+            ['calendar', 'Лет донорства', 0],
             ['people', 'Реципиентов', $data['recipients'] ?? 'Нет данных'],
-            ['pulse', 'Донаций подряд', 4],
-            ['award', 'Лучшая серия', 6],
+            ['pulse', 'Донаций подряд', 0],
+            ['award', 'Лучшая серия', 0],
         ];
         View::render('statistics/index', 'Статистика', $data);
     }
