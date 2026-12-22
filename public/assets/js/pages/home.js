@@ -3,6 +3,7 @@ const booking = byId('booking');
 const visitDialog = byId('visit-dialog');
 const form = byId('visit-form');
 const visitType = byId('visit-type');
+const preparationTip = byId('visit-preparation-tip');
 const center = byId('visit-center');
 const submitVisit = byId('submit-visit');
 const dayLabel = new Intl.DateTimeFormat('ru', {day:'numeric', month:'short', weekday:'short'});
@@ -42,7 +43,14 @@ function updateDays() {
   byId('time-group').hidden = true;
   submitVisit.disabled = true;
 }
-center.onchange = visitType.onchange = updateDays;
+
+function updateVisitType() {
+  preparationTip.textContent = demo.visitPreparation.byType[visitType.value] ?? '';
+  updateDays();
+}
+
+center.onchange = updateDays;
+visitType.onchange = updateVisitType;
 byId('days').onchange = event => {
   renderOptions(byId('times'), 'time', availableDays()[event.target.value], time => time);
   byId('time-group').hidden = false;
@@ -80,7 +88,7 @@ booking.onclick = () => {
   }
   form.reset();
   visitType.value = type.value;
-  updateDays();
+  updateVisitType();
   visitDialog.showModal();
 };
 renderVisit();

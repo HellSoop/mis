@@ -3,6 +3,28 @@
 .visit-fields { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px }
 .visit-fields label { display: grid; min-width: 0; gap: 8px; font-weight: 600 }
 .visit-fields select { width: 100%; padding: 12px; border: 1px solid #e1d8dc; border-radius: 12px; background: #fcfafb; font-size: 15px }
+.visit-preparation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid #f5dde1;
+  border-radius: 14px;
+  background: linear-gradient(105deg, #fff1f3, #fff7f0);
+}
+.visit-preparation-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: white;
+  color: #b31b35;
+}
+.visit-preparation-icon svg { width: 18px; height: 18px }
+.visit-preparation h3 { margin: 0 0 3px; font-size: 15px }
+.visit-preparation p { padding: 0; border: 0; color: #63565a; font-size: 14px; line-height: 1.45 }
 #visit-form fieldset { border: 0; margin: 22px 0 0; padding: 0; min-width: 0 }
 #visit-form legend { font-weight: 700; margin-bottom: 12px }
 #days, #times { display: flex; flex-wrap: wrap; gap: 8px }
