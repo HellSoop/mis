@@ -1,13 +1,18 @@
 <?php
 
-use App\Controllers\{GuideController, HomeController, NotificationController, ProfileController, StatisticsController};
+use App\Controllers\{GuideController, HomeController, NotificationController, StatisticsController};
 use App\Core\Router;
 
 $home = new HomeController($view, $session);
 $router->get('/', [$home, 'index'], Router::PUBLIC, activity: true);
 $router->get('/demo/', [$home, 'redirect'], Router::PUBLIC);
 $router->get('/guide', [new GuideController($view), 'index'], Router::PUBLIC, activity: true);
-$router->get('/profile', [new ProfileController($view), 'index'], Router::DONOR, activity: true);
+$router->get('/profile', [$profile, 'index'], Router::DONOR, activity: true);
+$router->post('/profile', [$profile, 'update'], Router::DONOR_API, activity: true);
+$router->post('/profile/email', [$profile, 'changeEmail'], Router::DONOR_API, activity: true);
+$router->post('/profile/password', [$profile, 'changePassword'], Router::DONOR_API, activity: true);
+$router->post('/profile/delete', [$profile, 'delete'], Router::DONOR_API, activity: true);
+$router->post('/profile/guide', [$profile, 'updateGuideMode'], Router::DONOR_API, activity: true);
 $router->get('/statistics', [new StatisticsController($view), 'index'], Router::DONOR, activity: true);
 $router->get('/notifications', [new NotificationController($view), 'index'], Router::DONOR, activity: true);
 

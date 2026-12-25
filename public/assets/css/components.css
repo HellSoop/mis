@@ -179,7 +179,53 @@
   border: 0;
 }
 
-.account-dialog-actions [hidden] {
+.account-fields[hidden],
+.account-fields label[hidden] {
+  display: none;
+}
+
+#account-dialog .account-action-error {
+  padding: 0;
+  color: #a91530;
+  white-space: pre-line;
+}
+
+#account-dialog .account-action-error:not(:empty) {
+  margin-bottom: 16px;
+}
+
+.account-fields {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+}
+
+.account-fields label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.account-fields input {
+  min-width: 0;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #dfb4bd;
+  border-radius: 10px;
+  color: var(--ink);
+  font: inherit;
+}
+
+.guide-mode-status:not(:empty) {
+  color: #a91530;
+  font-size: 14px;
+}
+
+.guide-mode-status:empty {
   display: none;
 }
 

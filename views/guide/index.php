@@ -1,9 +1,10 @@
 <main class="wrap guide">
   <h1>Памятка донора</h1>
   <?php if ($donor): ?><label class="switch guide-mode">
-    <input id="adaptive" type="checkbox" role="switch" <?= $data['donor']['guide_adaptive'] ? 'checked' : '' ?>>
+    <input id="adaptive" type="checkbox" role="switch" aria-describedby="guide-mode-status" <?= $donor['guide_adaptive'] ? 'checked' : '' ?>>
     Адаптивный режим памятки
-  </label><?php endif; ?>
+  </label>
+  <p id="guide-mode-status" class="guide-mode-status" role="status"></p><?php endif; ?>
   <div id="sections">
     <?php foreach ($data['sections'] as $section): ?>
       <section class="guide-block" data-topic="<?= $escape($section['topic']) ?>">

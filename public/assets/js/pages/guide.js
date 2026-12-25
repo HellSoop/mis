@@ -10,6 +10,6 @@ function showGuide() {
   }
 }
 
-bindDemoPreference(mode, 'guideAdaptive', showGuide);
+bindGuideMode(mode, byId('guide-mode-status'), showGuide);
 
 bindBackToTop(mode, mode);

@@ -26,8 +26,7 @@ final class AuthService
         if (!$donor || !password_verify($password, $donor['password_hash'])) {
             return false;
         }
-        $this->session->login($donor['id']);
-        return true;
+        return $this->session->login($donor['id'], $email, $donor['password_hash']);
     }
 
     public function logout(): void

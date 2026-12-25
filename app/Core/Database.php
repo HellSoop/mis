@@ -3,9 +3,26 @@
 namespace App\Core;
 
 use PDO;
+use Throwable;
 
 final class Database
 {
+    public static function transaction(callable $work): mixed
+    {
+        $pdo = self::connection();
+        $pdo->beginTransaction();
+        try {
+            $result = $work();
+            $pdo->commit();
+            return $result;
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+    }
+
     public static function connection(): PDO
     {
         static $pdo;

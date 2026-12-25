@@ -64,9 +64,29 @@
   <dialog id="account-dialog" aria-labelledby="account-dialog-title" aria-describedby="account-dialog-text">
     <h2 id="account-dialog-title"></h2>
     <p id="account-dialog-text"></p>
-    <form method="dialog" class="account-dialog-actions">
-      <button id="account-cancel" class="button-secondary" value="cancel" autofocus>Отмена</button>
-      <button id="account-confirm" class="button-red" value="confirm">Подтвердить</button>
+    <form id="account-action-form" method="dialog">
+      <?php if ($template === 'profile/index'): ?>
+        <input type="hidden" name="csrf" value="<?= $escape($csrf) ?>">
+        <fieldset id="account-fields" class="account-fields" hidden disabled>
+          <label data-account-field="email" hidden>Новая электронная почта
+            <input type="email" name="email" autocomplete="email" required disabled>
+          </label>
+          <label data-account-field="current_password">Текущий пароль
+            <input type="password" name="current_password" autocomplete="current-password" required>
+          </label>
+          <label data-account-field="password" hidden>Новый пароль
+            <input type="password" name="new_password" autocomplete="new-password" required disabled>
+          </label>
+          <label data-account-field="password" hidden>Повторите новый пароль
+            <input type="password" name="password_confirmation" autocomplete="new-password" required disabled>
+          </label>
+        </fieldset>
+        <p id="account-action-error" class="account-action-error" role="alert"></p>
+      <?php endif; ?>
+      <div class="account-dialog-actions">
+        <button id="account-cancel" class="button-secondary" type="button" autofocus>Отмена</button>
+        <button id="account-confirm" class="button-red" type="submit">Подтвердить</button>
+      </div>
     </form>
   </dialog>
   <script type="application/json" id="demo"><?= json_encode(array_diff_key($data, ['donor' => true, 'sections' => true]), JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?></script>

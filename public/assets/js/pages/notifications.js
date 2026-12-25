@@ -38,6 +38,34 @@ readAll.onclick = () => {
 };
 byId('settings').onclick = () => prefs.showModal();
 byId('prefs-done').onclick = () => prefs.close();
+function bindDemoPreference(input, name) {
+  const key = `demo.${document.body.dataset.donor}.` + name;
+
+  function restorePreference() {
+    try {
+      const saved = localStorage.getItem(key);
+      input.checked = saved === null ? input.defaultChecked : saved === 'true';
+    } catch {
+      // Если браузер ограничивает хранилище, настройка действует до ухода со страницы.
+    }
+  }
+
+  restorePreference();
+  input.addEventListener('change', () => {
+    try {
+      localStorage.setItem(key, String(input.checked));
+    } catch {
+      // Изменение остаётся доступным в текущем документе.
+    }
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restorePreference();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) restorePreference();
+  });
+}
+
 const switches = prefs.querySelectorAll('[data-pref]');
 for (const input of switches) bindDemoPreference(input, input.dataset.pref);
 for (const button of prefs.querySelectorAll('[data-enable]')) {

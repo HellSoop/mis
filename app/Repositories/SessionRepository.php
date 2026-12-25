@@ -10,18 +10,25 @@ final class SessionRepository
     {
     }
 
-    public function create(string $donorId, string $tokenHash): void
+    public function create(string $donorId, string $tokenHash, string $email, string $passwordHash): bool
     {
         // Очистка и создание сессии выполняются атомарно при каждом входе.
         $query = Database::connection()->prepare('
-            WITH expired AS (
+            WITH account AS (
+                SELECT id FROM donors WHERE id = ? AND email = ? AND password_hash = ?
+                FOR NO KEY UPDATE
+            ), expired AS (
                 DELETE FROM user_sessions
-                WHERE created_at <= now() - make_interval(secs => ?)
-                   OR last_seen_at <= now() - make_interval(secs => ?)
+                WHERE EXISTS (SELECT 1 FROM account)
+                  AND (created_at <= now() - make_interval(secs => ?)
+                       OR last_seen_at <= now() - make_interval(secs => ?))
             )
-            INSERT INTO user_sessions (donor_id, token_hash) VALUES (?, ?)
+            INSERT INTO user_sessions (donor_id, token_hash) SELECT id, ? FROM account
         ');
-        $query->execute([$this->config['lifetime_seconds'], $this->config['idle_seconds'], $donorId, $tokenHash]);
+        $query->execute([
+            $donorId, $email, $passwordHash, $this->config['lifetime_seconds'], $this->config['idle_seconds'], $tokenHash,
+        ]);
+        return $query->rowCount() === 1;
     }
 
     public function findActive(string $tokenHash, bool $recordActivity): ?array
@@ -55,5 +62,10 @@ final class SessionRepository
     {
         $query = Database::connection()->prepare('DELETE FROM user_sessions WHERE token_hash = ?');
         $query->execute([$tokenHash]);
+    }
+
+    public function deleteForDonor(string $donorId): void
+    {
+        Database::connection()->prepare('DELETE FROM user_sessions WHERE donor_id = ?')->execute([$donorId]);
     }
 }

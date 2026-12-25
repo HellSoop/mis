@@ -50,16 +50,24 @@ final class Session
         $this->donor = $row;
     }
 
-    public function login(string $donorId): void
+    public function login(string $donorId, string $email, string $passwordHash): bool
     {
         $token = bin2hex(random_bytes(32));
-        $this->sessions->create($donorId, hash('sha256', $token));
+        if (!$this->sessions->create($donorId, hash('sha256', $token), $email, $passwordHash)) {
+            return false;
+        }
         self::cookie('donor_session', $token);
+        return true;
     }
 
     public function logout(): void
     {
         $this->sessions->delete(hash('sha256', $_COOKIE['donor_session']));
+        $this->clear();
+    }
+
+    public function clear(): void
+    {
         self::cookie('donor_session', '', 1);
         $this->donor = null;
         $this->remaining = 0;

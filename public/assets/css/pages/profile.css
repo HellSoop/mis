@@ -21,6 +21,11 @@
   font-size: clamp(30px, 4vw, 42px);
 }
 
+.profile-notice {
+  margin-bottom: 16px;
+  color: #7e293a;
+}
+
 .profile-layout {
   display: grid;
   grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
@@ -276,6 +281,7 @@
   margin-top: 14px;
   color: #7e293a;
   font-size: 14px;
+  white-space: pre-line;
 }
 
 @media (max-width: 740px) {

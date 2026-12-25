@@ -55,79 +55,132 @@ const accountDialogTitle = byId('account-dialog-title');
 const accountDialogText = byId('account-dialog-text');
 const cancelAccountAction = byId('account-cancel');
 const confirmAccountAction = byId('account-confirm');
+const accountForm = byId('account-action-form');
+const accountFields = byId('account-fields');
+const accountError = byId('account-action-error');
 let accountDialogTrigger = null;
 
 const accountActions = {
-  email: ['Сменить email?', 'Новый адрес будет использоваться для входа в аккаунт.', 'Сменить email'],
-  password: ['Сменить пароль?', 'После смены пароля для входа понадобится новый пароль.', 'Сменить пароль'],
-  logout: ['Выйти из аккаунта?', 'Чтобы вернуться в личный кабинет, потребуется снова войти.', 'Выйти'],
-  delete: ['Удалить аккаунт?', 'Это действие нельзя отменить.', 'Удалить аккаунт']
+  email: {
+    title: 'Сменить email?',
+    description: 'Новый адрес будет использоваться для входа в аккаунт.',
+    confirm: 'Сменить email',
+    next: '/profile?saved=email'
+  },
+  password: {
+    title: 'Сменить пароль?',
+    description: 'После смены пароля потребуется снова войти на всех устройствах.',
+    confirm: 'Сменить пароль',
+    next: '/login?account=password'
+  },
+  logout: {
+    title: 'Выйти из аккаунта?',
+    description: 'Чтобы вернуться в личный кабинет, потребуется снова войти.',
+    confirm: 'Выйти'
+  },
+  delete: {
+    title: 'Удалить аккаунт?',
+    description: 'Доступ к кабинету и личные данные будут удалены. История фактических сдач сохранится без данных профиля.',
+    confirm: 'Удалить аккаунт',
+    next: '/login?account=deleted'
+  }
 };
 
 for (const button of document.querySelectorAll('[data-account-action]')) {
   button.addEventListener('click', () => {
-    accountDialog.dataset.action = button.dataset.accountAction;
+    const action = button.dataset.accountAction;
+    accountDialog.dataset.action = action;
     accountDialogTrigger = accountMenu.contains(button) ? menuToggle : button;
-    const [title, description, confirmLabel] = accountActions[button.dataset.accountAction];
+    const {title, description, confirm} = accountActions[action];
     accountDialogTitle.textContent = title;
     accountDialogText.textContent = description;
-    cancelAccountAction.hidden = false;
-    confirmAccountAction.textContent = confirmLabel;
-    confirmAccountAction.value = 'confirm';
+    confirmAccountAction.textContent = confirm;
+    if (accountFields) {
+      accountForm.reset();
+      accountError.textContent = '';
+      accountFields.hidden = accountFields.disabled = action === 'logout';
+      for (const field of accountFields.querySelectorAll('[data-account-field]')) {
+        field.hidden = !['current_password', action].includes(field.dataset.accountField);
+        field.querySelector('input').disabled = field.hidden;
+      }
+    }
     accountDialog.showModal();
     setAccountMenu(false);
     cancelAccountAction.focus();
   });
 }
 
-accountDialog.querySelector('form').addEventListener('submit', event => {
-  if (event.submitter?.value !== 'confirm') return;
-
-  if (accountDialog.dataset.action === 'logout') {
-    event.preventDefault();
+cancelAccountAction.addEventListener('click', () => accountDialog.close());
+accountForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const action = accountDialog.dataset.action;
+  if (action === 'logout') {
     byId('logout-form').requestSubmit();
     return;
   }
-  // TODO: вызывать обработчик подтверждённого действия после подключения аккаунтов.
-  event.preventDefault();
-  accountDialogTitle.textContent = 'Демонстрационный режим';
-  accountDialogText.textContent = 'Действие будет доступно после подключения аккаунтов.';
-  confirmAccountAction.textContent = 'Понятно';
-  confirmAccountAction.value = 'close';
-  confirmAccountAction.focus();
-  cancelAccountAction.hidden = true;
+  if (confirmAccountAction.disabled) return;
+  const body = new FormData(accountForm);
+  accountError.textContent = '';
+  accountFields.disabled = cancelAccountAction.disabled = confirmAccountAction.disabled = true;
+  try {
+    if (await postProfile('/profile/' + action, body)) {
+      location.assign(accountActions[action].next);
+      return;
+    }
+  } catch (error) {
+    accountError.textContent = error.message;
+  }
+  accountFields.disabled = cancelAccountAction.disabled = confirmAccountAction.disabled = false;
 });
 
-accountDialog.addEventListener('close', () => accountDialogTrigger?.focus());
+accountDialog.addEventListener('cancel', event => {
+  if (confirmAccountAction.disabled) event.preventDefault();
+});
+accountDialog.addEventListener('close', () => {
+  accountForm.reset();
+  accountDialogTrigger?.focus();
+});
 
-// TODO: сохранять настройки через профиль текущего донора.
-function bindDemoPreference(input, name, onChange = () => {}) {
-  const key = `demo.${document.body.dataset.donor}.` + name;
-
-  function restorePreference() {
-    try {
-      const saved = localStorage.getItem(key);
-      input.checked = saved === null ? input.defaultChecked : saved === 'true';
-    } catch {
-      // Если браузер ограничивает хранилище, настройка действует до ухода со страницы.
-    }
-    onChange();
+async function postProfile(path, body) {
+  const response = await fetch(path, {method: 'POST', body}).catch(() => null);
+  if (response?.status === 401) {
+    location.replace('/login?expired=1');
+    return false;
   }
+  if (response?.status === 403) {
+    throw new Error('Форма устарела. Обновите страницу.');
+  }
+  if (response?.status === 422) {
+    const result = await response.json();
+    throw new Error(result.errors.join('\n'));
+  }
+  if (!response?.ok) {
+    throw new Error('Не удалось сохранить изменения. Повторите попытку.');
+  }
+  return true;
+}
 
-  restorePreference();
-  input.addEventListener('change', () => {
-    try {
-      localStorage.setItem(key, String(input.checked));
-    } catch {
-      // Изменение остаётся доступным в текущем документе.
-    }
+function bindGuideMode(input, status, onChange = () => {}) {
+  let saved = input.checked;
+  onChange();
+  input.addEventListener('change', async () => {
+    status.textContent = '';
+    input.disabled = true;
+    const adaptive = input.checked;
     onChange();
-  });
-  window.addEventListener('pageshow', event => {
-    if (event.persisted) restorePreference();
-  });
-  window.addEventListener('storage', event => {
-    if (event.key === key || event.key === null) restorePreference();
+    const data = new URLSearchParams({
+      csrf: document.body.dataset.csrf,
+      guide_adaptive: adaptive ? '1' : '0'
+    });
+    try {
+      if (await postProfile('/profile/guide', data)) saved = adaptive;
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      input.checked = saved;
+      input.disabled = false;
+      onChange();
+    }
   });
 }
 

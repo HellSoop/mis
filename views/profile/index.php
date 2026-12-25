@@ -21,8 +21,12 @@ $fieldGroups = [
 <main class="wrap profile-page">
   <div class="profile-page-heading">
     <h1>Профиль</h1>
-    <a class="link" href="/statistics"><svg aria-hidden="true"><use href="#chart"/></svg>Статистика</a>
   </div>
+  <?php if (($_GET['saved'] ?? null) === 'details'): ?>
+    <p class="profile-notice" role="status">Личные данные сохранены.</p>
+  <?php elseif (($_GET['saved'] ?? null) === 'email'): ?>
+    <p class="profile-notice" role="status">Почта обновлена. Используйте новый адрес при входе.</p>
+  <?php endif; ?>
 
   <div class="profile-layout">
     <section class="profile-card profile-account" aria-labelledby="profile-account-title">
@@ -54,12 +58,14 @@ $fieldGroups = [
       </div>
       <div class="profile-preferences">
         <label class="switch">
-          <input type="checkbox" name="guide_adaptive" role="switch" data-demo-preference="guideAdaptive" <?= $donor['guide_adaptive'] ? 'checked' : '' ?>>
+          <input id="profile-guide-mode" type="checkbox" name="guide_adaptive" role="switch" aria-describedby="profile-guide-status" <?= $donor['guide_adaptive'] ? 'checked' : '' ?>>
           Адаптивный режим памятки
         </label>
+        <p id="profile-guide-status" class="guide-mode-status" role="status"></p>
       </div>
 
-      <form id="profile-form" class="profile-form" method="post">
+      <form id="profile-form" class="profile-form" method="post" action="/profile">
+        <input type="hidden" name="csrf" value="<?= $escape($csrf) ?>">
         <fieldset id="profile-fields" disabled aria-label="Личные данные">
           <?php foreach ($fieldGroups as $heading => $fields): ?>
             <section class="profile-field-group">

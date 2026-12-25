@@ -1,6 +1,8 @@
 <main class="auth-card">
   <h1><?= $register ? 'Создать кабинет' : 'Вход в кабинет' ?></h1>
   <?php if (!$register && isset($_GET['registered'])): ?><p role="status">Аккаунт создан. Войдите с указанной почтой и паролем.</p><?php endif; ?>
+  <?php if (!$register && ($_GET['account'] ?? null) === 'password'): ?><p role="status">Пароль изменён. Войдите с новым паролем.</p><?php endif; ?>
+  <?php if (!$register && ($_GET['account'] ?? null) === 'deleted'): ?><p role="status">Аккаунт удалён.</p><?php endif; ?>
   <?php if (isset($_GET['expired'])): ?><p role="status">Время сеанса истекло. Войдите снова.</p><?php endif; ?>
   <?php if ($data['errors']): ?><ul class="auth-errors" role="alert">
     <?php foreach ($data['errors'] as $message): ?><li><?= $escape($message) ?></li><?php endforeach; ?>

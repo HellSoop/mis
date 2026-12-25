@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use App\Controllers\AuthController;
+use App\Controllers\{AuthController, ProfileController};
 use App\Core\{Config, Router, Session, View};
 use App\Repositories\{DonorRepository, SessionRepository};
-use App\Services\AuthService;
-use App\Validators\AuthValidator;
+use App\Services\{AuthService, ProfileService};
+use App\Validators\{AuthValidator, ProfileValidator};
 
 $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
 if (PHP_SAPI === 'cli-server' && str_starts_with($path, '/assets/')) {
@@ -25,12 +25,20 @@ try {
     require dirname(__DIR__) . '/bootstrap.php';
     $debug = Config::app()['debug'];
     $config = Config::auth();
-    $session = new Session(new SessionRepository($config));
+    $donors = new DonorRepository();
+    $sessions = new SessionRepository($config);
+    $session = new Session($sessions);
     $view = new View($session);
     $auth = new AuthController(
         $view,
-        new AuthService(new DonorRepository(), $session, $config),
+        new AuthService($donors, $session, $config),
         new AuthValidator($config['password_max_bytes'])
+    );
+    $profile = new ProfileController(
+        $view,
+        $session,
+        new ProfileService($donors, $sessions, $config),
+        new ProfileValidator($config['password_max_bytes'])
     );
     $router = new Router($session, $view);
     require dirname(__DIR__) . '/routes/web.php';
