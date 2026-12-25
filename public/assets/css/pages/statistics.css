@@ -25,6 +25,8 @@
 .awards .honor div:nth-child(2) { flex: 1 }
 .awards .ring { margin: 0 }
 .awards p { margin-top: 6px; line-height: 1.45 }
+.award-path { font-weight: 600; color: #aa530c }
+.honor:last-child .award-path { color: #c31938 }
 .awards p span { white-space: nowrap }
 .awards .honor:last-child .ring {
   background: radial-gradient(white 56%,transparent 58%), conic-gradient(var(--red) var(--value),#ffe6ea 0);
@@ -67,7 +69,24 @@
   letter-spacing: -.04em;
 }
 .metrics .metric-label { grid-column: 1/-1; color: #635e69; font-size: 15px }
+.metrics dd.missing { font-size: 18px; letter-spacing: normal }
 .calendar { padding: 22px 26px 18px }
+#period-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  font-size: 14px;
+  color: #635e69;
+}
+#period-types li {
+  background: #fff0f2;
+  border-radius: 12px;
+  padding: 6px 12px;
+  color: #ae1835;
+}
 .calendar-header, .period {
   display: flex;
   align-items: center;

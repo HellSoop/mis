@@ -7,13 +7,14 @@
   <section class="awards" aria-label="Прогресс до почётных званий">
     <?php foreach ($data['awards'] as $award): ?>
       <?php
-      $percent = min(100, round(100 * $award['count'] / $award['goal']));
+      $percent = $award['percent'];
       $remaining = max(0, $award['goal'] - $award['count']);
       ?>
       <article class="honor">
         <div class="ring" style="--value: <?= $percent ?>%"><?= $percent ?>%</div>
         <div>
           <h2><?= $escape($award['title']) ?></h2>
+          <p class="award-path"><?= $escape($award['path']) ?></p>
           <p>Зачтено <?= $award['count'] ?> из <?= $award['goal'] ?> донаций <span>· Осталось <?= $remaining ?></span></p>
         </div>
         <span class="icon gold"><svg aria-hidden="true"><use href="#award"/></svg></span>
@@ -24,7 +25,7 @@
     <?php foreach ($data['metrics'] as [$icon, $label, $value]): ?>
       <div>
         <dt><span class="icon"><svg aria-hidden="true"><use href="#<?= $escape($icon) ?>"/></svg></span><span class="metric-label"><?= $escape($label) ?></span></dt>
-        <dd><?= $escape($value) ?></dd>
+        <dd<?= is_string($value) ? ' class="missing"' : '' ?>><?= $escape($value) ?></dd>
       </div>
     <?php endforeach; ?>
   </dl>
@@ -44,6 +45,7 @@
         <div id="track"></div>
       </div>
       <div id="preview" role="tooltip" hidden></div>
+      <ul id="period-types" aria-label="Донации по видам за видимые месяцы"></ul>
     <?php else: ?>
       <p>Завершённых донаций пока нет.</p>
     <?php endif; ?>

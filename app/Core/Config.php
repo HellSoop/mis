@@ -37,6 +37,28 @@ final class Config
         return $config;
     }
 
+    public static function statistics(): array
+    {
+        $config = self::load('statistics', ['streak_months']);
+        if (!is_int($config['streak_months']) || $config['streak_months'] < 1) {
+            throw new RuntimeException('Некорректный параметр statistics.streak_months');
+        }
+        return $config;
+    }
+
+    public static function honorary(): array
+    {
+        $rules = self::load('rules/honorary', ['russia', 'moscow']);
+        foreach ($rules as $region => $rule) {
+            foreach (['blood', 'plasma', 'mixed_threshold'] as $key) {
+                if (!is_int($rule[$key] ?? null) || $rule[$key] < 1) {
+                    throw new RuntimeException("Некорректный параметр honorary.$region.$key");
+                }
+            }
+        }
+        return $rules;
+    }
+
     public static function database(): array
     {
         $config = self::load('database', ['host', 'port', 'name', 'user', 'password']);

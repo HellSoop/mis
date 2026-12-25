@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use App\Controllers\{AuthController, ProfileController};
 use App\Core\{Config, Router, Session, View};
-use App\Repositories\{DonorRepository, SessionRepository};
-use App\Services\{AuthService, ProfileService};
+use App\Repositories\{DonationRepository, DonorRepository, SessionRepository};
+use App\Services\{AuthService, HonoraryDonorService, ProfileService, StatisticsService};
 use App\Validators\{AuthValidator, ProfileValidator};
 
 $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
@@ -39,6 +39,11 @@ try {
         $session,
         new ProfileService($donors, $sessions, $config),
         new ProfileValidator($config['password_max_bytes'])
+    );
+    $statistics = new StatisticsService(
+        new DonationRepository(),
+        new HonoraryDonorService(Config::honorary()),
+        Config::statistics()['streak_months']
     );
     $router = new Router($session, $view);
     require dirname(__DIR__) . '/routes/web.php';

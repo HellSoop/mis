@@ -3,7 +3,7 @@
 use App\Controllers\{GuideController, HomeController, NotificationController, StatisticsController};
 use App\Core\Router;
 
-$home = new HomeController($view, $session);
+$home = new HomeController($view, $session, $statistics);
 $router->get('/', [$home, 'index'], Router::PUBLIC, activity: true);
 $router->get('/demo/', [$home, 'redirect'], Router::PUBLIC);
 $router->get('/guide', [new GuideController($view), 'index'], Router::PUBLIC, activity: true);
@@ -13,7 +13,7 @@ $router->post('/profile/email', [$profile, 'changeEmail'], Router::DONOR_API, ac
 $router->post('/profile/password', [$profile, 'changePassword'], Router::DONOR_API, activity: true);
 $router->post('/profile/delete', [$profile, 'delete'], Router::DONOR_API, activity: true);
 $router->post('/profile/guide', [$profile, 'updateGuideMode'], Router::DONOR_API, activity: true);
-$router->get('/statistics', [new StatisticsController($view), 'index'], Router::DONOR, activity: true);
+$router->get('/statistics', [new StatisticsController($view, $session, $statistics), 'index'], Router::DONOR, activity: true);
 $router->get('/notifications', [new NotificationController($view), 'index'], Router::DONOR, activity: true);
 
 $router->get('/register', [$auth, 'showRegistration'], Router::GUEST);

@@ -2,31 +2,27 @@
 
 namespace App\Controllers;
 
-use App\Core\View;
+use App\Core\{Session, View};
+use App\Services\StatisticsService;
 
 final class StatisticsController
 {
-    public function __construct(private readonly View $view)
-    {
+    public function __construct(
+        private readonly View $view,
+        private readonly Session $session,
+        private readonly StatisticsService $statistics,
+    ) {
     }
 
     public function index(): void
     {
-        // TODO: заменить моковые показатели расчётами StatisticsService и HonoraryDonorService.
-        $mocks = dirname(__DIR__, 2) . '/mocks/';
-        $data = require $mocks . 'home.php';
-        $history = [];
-        $data['history'] = $history;
-        $data['awards'] = [
-            ['title' => 'Почётный донор России', 'count' => $data['credited'], 'goal' => $data['goal']],
-            ['title' => 'Почётный донор Москвы', 'count' => count($history), 'goal' => 20],
-        ];
+        $data = $this->statistics->forDonor($this->session->donor()['id']);
         $data['metrics'] = [
             ['drop', 'Донаций', $data['donations']],
-            ['calendar', 'Лет донорства', 0],
+            ['calendar', 'Лет донорства', $data['years']],
             ['people', 'Реципиентов', $data['recipients'] ?? 'Нет данных'],
-            ['pulse', 'Донаций подряд', 0],
-            ['award', 'Лучшая серия', 0],
+            ['pulse', 'Донаций подряд', $data['streak']],
+            ['award', 'Лучшая серия', $data['best']],
         ];
         $this->view->render('statistics/index', 'Статистика', $data);
     }

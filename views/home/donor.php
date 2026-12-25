@@ -23,8 +23,12 @@
       <article><span class="icon pink"><svg><use href="#people"/></svg></span><div><strong id="helped"><?= $escape($data['recipients'] ?? 'Нет данных') ?></strong>Реципиентов</div></article>
       <article class="honor">
         <span class="icon gold"><svg><use href="#award"/></svg></span>
-        <div><b>Почётный донор России</b><span id="progress"><?= $escape($data['credited']) ?> из <?= $escape($data['goal']) ?> донаций</span></div>
-        <div class="ring" id="percent" style="--value: <?= $escape($data['percent']) ?>"><?= $escape($data['percent']) ?></div>
+        <?php $award = $data['award']; ?>
+        <div>
+          <b><?= $escape($award['title']) ?></b>
+          <span id="progress"><?= $escape($award['path']) ?> · <?= $award['count'] ?> из <?= $award['goal'] ?></span>
+        </div>
+        <div class="ring" id="percent" style="--value: <?= $award['percent'] ?>%"><?= $award['percent'] ?>%</div>
       </article>
     </section>
     <aside>

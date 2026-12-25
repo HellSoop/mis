@@ -47,7 +47,8 @@ function createCalendar(history) {
     const days = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
     const position = monthIndex(date) - start + (date.getDate() - 0.5) / days;
     const label = dateFormat.format(date);
-    const summary = donation.type + ' · ' + donation.volume + ' мл';
+    const volume = value => Number(value).toLocaleString('ru') + ' мл';
+    const summary = donation.type + (donation.volume ? ' · ' + volume(donation.volume) : '');
     const mark = document.createElement('button');
     mark.className = 'donation-mark';
     mark.style.left = position / months * 100 + '%';
@@ -60,22 +61,50 @@ function createCalendar(history) {
     mark.addEventListener('blur', hidePreview);
     mark.addEventListener('click', () => {
       hidePreview();
-      const details = [
-        summary, donation.center + ', ' + donation.address,
-        donation.unpaid ? 'Безвозмездная донация' : 'Платная донация'
-      ];
+      const details = [summary];
+      for (const part of donation.components) {
+        if (part.name === donation.type && !part.units) continue;
+        const units = part.units ? ' · Доз — ' + part.units : '';
+        details.push(part.name + ' · ' + volume(part.volume) + units);
+      }
+      details.push(donation.center + ', ' + donation.address);
+      if (donation.unpaid != null) {
+        details.push(donation.unpaid ? 'Безвозмездная донация' : 'Платная донация');
+      }
       if (donation.recipients != null) details.push('Реципиентов — ' + donation.recipients);
       openPanel(label, details);
     });
     track.append(mark);
   }
 
+  let firstVisible;
+  let lastVisible;
+
   function updateRange() {
     const offset = Math.round(timeline.scrollLeft / monthWidth);
-    const first = monthDate(start + offset);
-    const final = monthDate(start + offset + visibleMonths - 1);
-    const caption = date => monthName(date) + ' ' + date.getFullYear();
-    byId('range').textContent = caption(first) + ' — ' + caption(final);
+    const first = start + offset;
+    const final = first + visibleMonths - 1;
+    if (firstVisible !== first || lastVisible !== final) {
+      firstVisible = first;
+      lastVisible = final;
+      const caption = date => monthName(date) + ' ' + date.getFullYear();
+      byId('range').textContent = caption(monthDate(first)) + ' — ' + caption(monthDate(final));
+      const counts = new Map();
+      for (const donation of donations) {
+        const month = monthIndex(donation.day);
+        if (month >= first && month <= final) {
+          counts.set(donation.type, (counts.get(donation.type) || 0) + 1);
+        }
+      }
+      const list = byId('period-types');
+      list.replaceChildren();
+      for (const [type, count] of counts) {
+        const item = document.createElement('li');
+        item.textContent = type + ' · ' + count;
+        list.append(item);
+      }
+      if (!counts.size) list.textContent = 'За этот период донаций нет';
+    }
     earlier.disabled = timeline.scrollLeft <= 1;
     later.disabled = timeline.scrollLeft + timeline.clientWidth >= timeline.scrollWidth - 1;
     if (activeMark) {
