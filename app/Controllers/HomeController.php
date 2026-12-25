@@ -5,6 +5,8 @@ namespace App\Controllers;
 use App\Core\Session;
 use App\Core\View;
 use App\Services\StatisticsService;
+use App\Services\AppointmentService;
+use App\Services\GuideService;
 
 final class HomeController
 {
@@ -12,6 +14,8 @@ final class HomeController
         private readonly View $view,
         private readonly Session $session,
         private readonly StatisticsService $statistics,
+        private readonly AppointmentService $appointments,
+        private readonly GuideService $guide,
     ) {
     }
 
@@ -27,13 +31,14 @@ final class HomeController
             return;
         }
 
-        $stats = $this->statistics->forDonor($this->session->donor()['id']);
-        $data = require dirname(__DIR__, 2) . '/mocks/home.php';
+        $id = $this->session->donor()['id'];
+        $stats = $this->statistics->forDonor($id);
+        $planning = $this->appointments->planning($id);
+        $data = $this->appointments->home($id, $planning);
         $data['donations'] = $stats['donations'];
         $data['recipients'] = $stats['recipients'];
         $data['award'] = $stats['awards']['russia'];
-        $data['schedule'] = require dirname(__DIR__, 2) . '/mocks/schedule.php';
-        $data['visitPreparation'] = require dirname(__DIR__, 2) . '/mocks/visit-preparation.php';
+        $data['guide'] = $this->guide->home($planning, $stats);
         $this->view->render('home/donor', 'Личный кабинет', $data);
     }
 }

@@ -187,6 +187,10 @@ CREATE TABLE guide_article_priorities (
 \ir seeds/001_donation_types.sql
 \ir seeds/002_components.sql
 \ir seeds/003_notification_types.sql
+\ir seeds/004_guide_conditions.sql
+\ir seeds/005_guide_articles.sql
+\ir seeds/006_blood_centers.sql
+\ir seeds/007_demo_data.sql
 
 CREATE FUNCTION cancel_other_appointments() RETURNS trigger
 LANGUAGE plpgsql AS $$

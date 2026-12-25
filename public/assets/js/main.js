@@ -123,7 +123,7 @@ accountForm.addEventListener('submit', async event => {
   accountError.textContent = '';
   accountFields.disabled = cancelAccountAction.disabled = confirmAccountAction.disabled = true;
   try {
-    if (await postProfile('/profile/' + action, body)) {
+    if (await postForm('/profile/' + action, body)) {
       location.assign(accountActions[action].next);
       return;
     }
@@ -141,7 +141,7 @@ accountDialog.addEventListener('close', () => {
   accountDialogTrigger?.focus();
 });
 
-async function postProfile(path, body) {
+async function postForm(path, body) {
   const response = await fetch(path, {method: 'POST', body}).catch(() => null);
   if (response?.status === 401) {
     location.replace('/login?expired=1');
@@ -173,7 +173,7 @@ function bindGuideMode(input, status, onChange = () => {}) {
       guide_adaptive: adaptive ? '1' : '0'
     });
     try {
-      if (await postProfile('/profile/guide', data)) saved = adaptive;
+      if (await postForm('/profile/guide', data)) saved = adaptive;
     } catch (error) {
       status.textContent = error.message;
     } finally {

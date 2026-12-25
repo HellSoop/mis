@@ -37,6 +37,18 @@ final class Config
         return $config;
     }
 
+    public static function guide(): array
+    {
+        $keys = ['recovery_days', 'preparation_days', 'award_distance', 'home_count'];
+        $config = self::load('guide', $keys);
+        foreach ($keys as $key) {
+            if (!is_int($config[$key]) || $config[$key] < 1) {
+                throw new RuntimeException("Некорректный параметр guide.$key");
+            }
+        }
+        return $config;
+    }
+
     public static function statistics(): array
     {
         $config = self::load('statistics', ['streak_months']);
@@ -57,6 +69,19 @@ final class Config
             }
         }
         return $rules;
+    }
+
+    public static function intervals(): array
+    {
+        return self::load('rules/intervals', ['whole_blood', 'red_cells', 'double_red_cells', 'plasma', 'platelets', 'granulocytes']);
+    }
+
+    public static function limits(): array
+    {
+        return self::load('rules/limits', [
+            'whole_blood', 'granulocytes', 'plasma_ml', 'planned_plasma_ml', 'combined',
+            'min_age', 'min_weight', 'min_bmi', 'max_bmi',
+        ]);
     }
 
     public static function database(): array

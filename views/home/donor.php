@@ -7,7 +7,7 @@
           <svg aria-hidden="true"><use href="#drop"/></svg>
           <select class="themed-select" id="type" aria-label="Вид донации">
             <?php foreach ($data['types'] as $type): ?>
-              <option><?= $escape($type) ?></option>
+              <option value="<?= $escape($type['id']) ?>" <?= $data['planned'] === $type['id'] ? 'selected' : '' ?>><?= $escape($type['name']) ?></option>
             <?php endforeach; ?>
           </select>
         </div>
@@ -33,7 +33,12 @@
     </section>
     <aside>
       <span class="icon"><svg><use href="#book"/></svg></span>
-      <div><b>Совет для вас</b><p id="tip"><?= $escape($data['tip']) ?></p></div>
+      <div id="tip" aria-live="polite">
+        <?php foreach ($data['guide']['tips'][$data['planned'] ?? 'initial'] as $id): ?>
+          <?php $tip = $data['guide']['articles'][$id]; ?>
+          <div><b><?= $escape($tip['title']) ?></b><p><?= $escape($tip['body']) ?></p></div>
+        <?php endforeach; ?>
+      </div>
       <a class="link" href="/guide">Читать памятку <svg><use href="#arrow"/></svg></a>
     </aside>
   </main>

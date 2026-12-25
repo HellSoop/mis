@@ -2,19 +2,27 @@
 
 namespace App\Controllers;
 
-use App\Core\View;
+use App\Core\{Session, View};
+use App\Services\{AppointmentService, GuideService, StatisticsService};
 
 final class GuideController
 {
-    public function __construct(private readonly View $view)
-    {
+    public function __construct(
+        private readonly View $view,
+        private readonly Session $session,
+        private readonly StatisticsService $statistics,
+        private readonly AppointmentService $appointments,
+        private readonly GuideService $guide,
+    ) {
     }
 
     public function index(): void
     {
-        // TODO: заменить данные демонстрационного аккаунта и разделы памятки.
-        $data = require dirname(__DIR__, 2) . '/mocks/home.php';
-        $data['sections'] = require dirname(__DIR__, 2) . '/mocks/guide.php';
-        $this->view->render('guide/index', 'Памятка донора', $data);
+        $id = $this->session->donor()['id'] ?? null;
+        $sections = $this->guide->handbook(
+            $id ? $this->appointments->planning($id) : null,
+            $id ? $this->statistics->forDonor($id) : null,
+        );
+        $this->view->render('guide/index', 'Памятка донора', compact('sections'));
     }
 }

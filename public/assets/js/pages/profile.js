@@ -40,7 +40,7 @@ profileForm.addEventListener('submit', async event => {
   profileStatus.textContent = '';
   profileFields.disabled = editProfile.disabled = saveProfile.disabled = cancelProfile.disabled = true;
   try {
-    if (await postProfile(profileForm.action, body)) {
+    if (await postForm(profileForm.action, body)) {
       location.assign('/profile?saved=details');
       return;
     }

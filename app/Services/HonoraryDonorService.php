@@ -29,6 +29,7 @@ final class HonoraryDonorService
             }
 
             $awards[$region] = $this->bestPath($rule, $blood, $plasma);
+            $awards[$region]['mixed'] = $blood > 0 && $plasma > 0;
         }
         return $awards;
     }

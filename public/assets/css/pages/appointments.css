@@ -1,3 +1,13 @@
+#tip { display: grid; gap: 18px; flex: 1 }
+#tip p { margin-top: 5px }
+aside .link { flex-shrink: 0 }
+.visit-preparation .switch { margin: 10px 0 14px; font-size: 14px }
+.visit-preparation b { display: block; font-size: 14px; margin-bottom: 4px }
+.visit-preparation summary { cursor: pointer; color: #b31b35; font-weight: 600; font-size: 14px; margin-top: 12px }
+.visit-preparation details b { margin-top: 14px }
+#visit-guide-status:not(:empty) { color: #a91632; margin-bottom: 8px }
+#visit-status:not(:empty) { margin-top: 16px; color: #a91632 }
+#booking:disabled { opacity: .7; cursor: default }
 #visit-dialog { width: min(94%, 740px); padding: clamp(20px, 4vw, 36px); max-height: 90dvh; overflow-y: auto }
 #visit-title { margin: 0 0 24px; font-size: clamp(24px, 4vw, 32px) }
 .visit-fields { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px }

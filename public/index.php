@@ -2,7 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Controllers\{AuthController, ProfileController};
+use App\Controllers\{AppointmentController, AuthController, ProfileController};
+use App\Repositories\AppointmentRepository;
+use App\Repositories\GuideRepository;
+use App\Services\GuideService;
+use App\Services\{AppointmentService, EligibilityService};
+use App\Validators\AppointmentValidator;
 use App\Core\{Config, Router, Session, View};
 use App\Repositories\{DonationRepository, DonorRepository, SessionRepository};
 use App\Services\{AuthService, HonoraryDonorService, ProfileService, StatisticsService};
@@ -45,6 +50,11 @@ try {
         new HonoraryDonorService(Config::honorary()),
         Config::statistics()['streak_months']
     );
+    $appointments = new AppointmentService(
+        new AppointmentRepository(), new EligibilityService(Config::intervals(), Config::limits())
+    );
+    $booking = new AppointmentController($session, $appointments, new AppointmentValidator());
+    $guide = new GuideService(new GuideRepository(), Config::guide(), Config::limits());
     $router = new Router($session, $view);
     require dirname(__DIR__) . '/routes/web.php';
     $router->dispatch($_SERVER['REQUEST_METHOD'], $path);

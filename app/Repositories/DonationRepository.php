@@ -20,7 +20,7 @@ final class DonationRepository
             )
             SELECT h.donation_date AS date,
                    (h.donation_date + make_interval(months => :months))::date AS streak_until,
-                   t.code, t.name AS type, b.name AS center, b.address,
+                   t.code, t.name AS type, b.id AS center_id, b.name AS center, b.address,
                    lower(trim(h.is_unpaid)) AS payment,
                    (SELECT count(DISTINCT recipient_id) FROM recipients_by_donation) AS total_recipients,
                    r.recipients, parts.volume, parts.components

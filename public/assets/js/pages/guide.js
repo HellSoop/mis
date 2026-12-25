@@ -1,15 +1,7 @@
-const mode = document.querySelector('#adaptive');
-const sections = document.querySelector('#sections');
-const fullOrder = [...sections.children];
-
-function showGuide() {
-  const preferred = demo.donations ? 'next' : 'first';
-  sections.replaceChildren(...fullOrder);
-  if (mode.checked) {
-    sections.prepend(sections.querySelector('[data-topic="' + preferred + '"]'));
-  }
-}
-
-bindGuideMode(mode, byId('guide-mode-status'), showGuide);
-
+const mode = byId('adaptive');
+bindGuideMode(mode, byId('guide-mode-status'), () => {
+  byId('guide-full').hidden = mode.checked;
+  byId('guide-adaptive').hidden = !mode.checked;
+});
 bindBackToTop(mode, mode);
+window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });

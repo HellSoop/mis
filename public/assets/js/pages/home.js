@@ -3,148 +3,170 @@ const booking = byId('booking');
 const visitDialog = byId('visit-dialog');
 const form = byId('visit-form');
 const visitType = byId('visit-type');
-const preparationTip = byId('visit-preparation-tip');
 const center = byId('visit-center');
 const submitVisit = byId('submit-visit');
+const feedback = byId('visit-status');
 const dayLabel = new Intl.DateTimeFormat('ru', {day:'numeric', month:'short', weekday:'short'});
-const fullDate = new Intl.DateTimeFormat('ru', {day:'numeric', month:'long', year:'numeric'});
+const visit = demo.visit;
+let slots = [];
+let request = 0;
+let saving = false;
 
-const visitKey = `demo.${document.body.dataset.donor}.visit`;
-let visitTimer;
-
-function slotStart(day, time) {
-  return Date.parse(day + 'T' + time + ':00+03:00');
+function guideItem(id) {
+  const article = demo.guide.articles[id];
+  const item = document.createElement('div');
+  const title = document.createElement('b');
+  const body = document.createElement('p');
+  title.textContent = article.title;
+  body.textContent = article.body;
+  item.append(title, body);
+  return item;
 }
 
-function slotEnd(day, time) {
-  return slotStart(day, time) + demo.slotMinutes * 60000;
+const visitMode = byId('visit-adaptive');
+const morePreparation = byId('more-preparation');
+function showPreparation() {
+  const collection = demo.guide.visits[visitType.value];
+  const ids = collection[visitMode.checked ? 'adaptive' : 'full'];
+  byId('visit-preparation-tip').replaceChildren(...ids.slice(0, 1).map(guideItem));
+  morePreparation.hidden = ids.length < 2;
+  morePreparation.querySelector('div').replaceChildren(...ids.slice(1).map(guideItem));
+  visitMode.defaultChecked = visitMode.checked;
 }
-
-function readLegacyVisit(label) {
-  // Ранее в браузере сохранялась только подпись с датой вида «12 мая 2026 г.».
-  const [, , date, time] = label.split(' · ');
-  const match = date?.match(/^(\d{1,2})\s+(\S+)\s+(\d{4})/);
-  if (!match) return null;
-  const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-    'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-  const month = String(months.indexOf(match[2]) + 1).padStart(2, '0');
-  const day = [match[3], month, match[1].padStart(2, '0')].join('-');
-  return {label, endsAt: slotEnd(day, time)};
-}
-
-function currentVisit() {
-  const stored = localStorage.getItem(visitKey);
-  if (!stored) return null;
-  let visit;
-  try {
-    visit = JSON.parse(stored);
-  } catch {
-    visit = readLegacyVisit(stored);
-  }
-  if (visit?.label && Number.isFinite(visit.endsAt) && visit.endsAt > Date.now()) return visit;
-  if (localStorage.getItem(visitKey) === stored) localStorage.removeItem(visitKey);
-  return null;
-}
+bindGuideMode(visitMode, byId('visit-guide-status'), showPreparation);
 
 function renderVisit() {
-  clearTimeout(visitTimer);
-  const visit = currentVisit();
-  if (visit) visitTimer = setTimeout(renderVisit, Math.min(visit.endsAt - Date.now(), 2147483647));
-  byId('status').textContent = visit?.label || 'Вы уже можете записаться на следующую донацию.';
+  const restriction = demo.restrictions[type.value];
+  byId('status').textContent = visit?.label || restriction || 'Вы уже можете записаться на следующую донацию.';
+  booking.disabled = !visit && !!restriction;
   booking.textContent = visit ? 'Отменить запись' : 'Записаться';
   if (!visit) booking.insertAdjacentHTML('beforeend', '<svg><use href="#arrow"/></svg>');
 }
 
-function availableDays() {
-  const schedule = demo.schedule[center.value]?.[visitType.value] || {};
-  const days = {};
-  for (const [day, times] of Object.entries(schedule)) {
-    const future = times.filter(time => slotStart(day, time) > Date.now());
-    if (future.length) days[day] = future;
-  }
-  return days;
+function refreshAfterVisit(deadline) {
+  const delay = deadline - Date.now();
+  if (delay <= 0) location.reload();
+  else setTimeout(refreshAfterVisit, Math.min(delay + 500, 2147483647), deadline);
 }
 
-function renderOptions(container, name, values, format) {
+function saveVisit(path, fields) {
+  return postForm('/appointments' + path, new URLSearchParams({csrf: document.body.dataset.csrf, ...fields}));
+}
+
+let planned = type.value;
+type.onchange = async () => {
+  type.disabled = booking.disabled = true;
+  try {
+    if (await saveVisit('/plan', {type: type.value})) {
+      planned = type.value;
+      byId('tip').replaceChildren(...demo.guide.tips[planned].map(guideItem));
+    }
+  } catch (error) {
+    type.value = planned;
+    openPanel('Не удалось изменить вид донации', [error.message]);
+  } finally {
+    type.disabled = false;
+    renderVisit();
+  }
+};
+
+function renderOptions(container, name, options) {
   container.replaceChildren();
-  for (const value of values) {
+  for (const [value, text] of options) {
     const label = document.createElement('label');
     const radio = document.createElement('input');
     radio.type = 'radio';
     radio.name = name;
     radio.value = value;
     const caption = document.createElement('span');
-    caption.textContent = format(value);
+    caption.textContent = text;
     label.append(radio, caption);
     container.append(label);
   }
 }
 
-function updateDays() {
-  const days = Object.keys(availableDays());
-  renderOptions(byId('days'), 'day', days, day => dayLabel.format(new Date(day + 'T12:00:00')));
-  byId('day-group').hidden = !days.length;
+async function updateDays(message = '') {
+  const version = ++request;
+  slots = [];
+  byId('days').replaceChildren();
   byId('times').replaceChildren();
-  byId('time-group').hidden = true;
-  submitVisit.disabled = true;
+  byId('day-group').hidden = byId('time-group').hidden = submitVisit.disabled = true;
+  feedback.textContent = demo.restrictions[visitType.value] || (!demo.centers.length ? 'Нет доступных пунктов сдачи.' : '');
+  if (feedback.textContent || !center.value) return;
+
+  feedback.textContent = 'Загружаем расписание…';
+  const params = new URLSearchParams({type: visitType.value, center: center.value});
+  try {
+    const response = await fetch('/appointments/slots?' + params);
+    if (response.status === 401) return location.replace('/login?expired=1');
+    const result = await response.json();
+    if (version !== request) return;
+    if (!response.ok) {
+      feedback.textContent = result.errors.join(' ');
+      return;
+    }
+    slots = result;
+    const days = [...new Set(slots.map(slot => slot.day))];
+    renderOptions(byId('days'), 'day', days.map(day => [day, dayLabel.format(new Date(day + 'T12:00:00'))]));
+    byId('day-group').hidden = !days.length;
+    feedback.textContent = message || (days.length ? '' : 'Свободного времени нет. Выберите другой пункт или вид донации.');
+  } catch {
+    if (version === request) feedback.textContent = 'Не удалось загрузить расписание. Повторите выбор пункта.';
+  }
 }
 
-function updateVisitType() {
-  preparationTip.textContent = demo.visitPreparation.byType[visitType.value] ?? '';
+center.onchange = () => updateDays();
+visitType.onchange = () => {
+  showPreparation();
   updateDays();
-}
-
-center.onchange = updateDays;
-visitType.onchange = updateVisitType;
+};
 byId('days').onchange = event => {
-  const times = availableDays()[event.target.value];
-  if (!times) {
-    updateDays();
-    return;
-  }
-  renderOptions(byId('times'), 'time', times, time => time);
+  const times = slots.filter(slot => slot.day === event.target.value);
+  renderOptions(byId('times'), 'slot', times.map(slot => [slot.id, slot.time]));
   byId('time-group').hidden = false;
+  feedback.textContent = '';
   submitVisit.disabled = true;
 };
-byId('times').onchange = () => { submitVisit.disabled = false; };
+byId('times').onchange = () => { submitVisit.disabled = saving; };
 byId('cancel-visit-form').onclick = () => visitDialog.close();
-form.onsubmit = event => {
+visitDialog.oncancel = event => { if (saving) event.preventDefault(); };
+form.onsubmit = async event => {
   event.preventDefault();
-  const values = new FormData(form);
-  const day = values.get('day');
-  const time = values.get('time');
-  if (!availableDays()[day]?.includes(time)) {
-    updateDays();
-    return;
+  const slot = new FormData(form).get('slot');
+  if (saving || !slot) return;
+  saving = true;
+  for (const control of form.elements) control.disabled = true;
+  try {
+    if (await saveVisit('', {type: visitType.value, center: center.value, slot})) location.reload();
+  } catch (error) {
+    await updateDays(error.message);
+  } finally {
+    saving = false;
+    for (const control of form.elements) control.disabled = false;
+    submitVisit.disabled = true;
   }
-  if (!currentVisit()) {
-    const visit = [visitType.value, center.value, fullDate.format(new Date(day + 'T12:00:00')), time].join(' · ');
-    localStorage.setItem(visitKey, JSON.stringify({label: visit, endsAt: slotEnd(day, time)}));
-    type.value = visitType.value;
-    addVisitMessage('appointment', 'Вы записаны на донацию', visit);
-  }
-  visitDialog.close();
-  renderVisit();
 };
+
 booking.onclick = () => {
-  const visit = currentVisit();
   if (visit) {
-    openPanel('Отменить запись?', [visit.label], 'Отменить запись', () => {
-      if (currentVisit()?.label === visit.label) {
-        localStorage.removeItem(visitKey);
-        addVisitMessage('cancellation', 'Заявка отменена', visit.label);
+    openPanel('Отменить запись?', [visit.label], 'Отменить запись', async event => {
+      event.target.disabled = true;
+      try {
+        if (await saveVisit('/cancel', {appointment: visit.id})) location.reload();
+      } catch (error) {
+        content.querySelector('p').textContent = error.message;
+        event.target.disabled = false;
       }
-      dialog.close();
-      renderVisit();
     });
     return;
   }
   form.reset();
   visitType.value = type.value;
-  updateVisitType();
+  morePreparation.open = false;
+  showPreparation();
+  updateDays();
   visitDialog.showModal();
 };
 renderVisit();
-document.addEventListener('visibilitychange', renderVisit);
-window.addEventListener('pageshow', renderVisit);
-window.addEventListener('storage', renderVisit);
+if (visit) refreshAfterVisit(Date.now() + visit.remaining * 1000);
+window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
