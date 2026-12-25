@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Core\Database;
-use App\Repositories\AppointmentRepository;
+use App\Repositories\{AppointmentRepository, NotificationRepository};
 use DomainException;
 
 final class AppointmentService
@@ -11,6 +11,8 @@ final class AppointmentService
     public function __construct(
         private readonly AppointmentRepository $repository,
         private readonly EligibilityService $eligibility,
+        private readonly NotificationRepository $notifications,
+        private readonly NotificationService $notificationService,
     ) {
     }
 
@@ -40,9 +42,15 @@ final class AppointmentService
 
     public function plan(string $id, string $type): void
     {
+        Database::transaction(fn () => $this->savePlan($id, $type));
+    }
+
+    private function savePlan(string $id, string $type): void
+    {
         if (!$this->repository->plan($id, $type)) {
             throw new DomainException('Вид донации недоступен.');
         }
+        $this->notificationService->checkInterval($id);
     }
 
     public function slots(string $id, string $type, string $center): array
@@ -78,8 +86,8 @@ final class AppointmentService
                 throw new DomainException('Это время уже недоступно. Выберите другое.');
             }
             $appointment = $this->repository->create($id, $slot);
-            $this->plan($id, $type);
-            $this->repository->notify($appointment, 'appointment');
+            $this->savePlan($id, $type);
+            $this->notifications->appointmentChanged($appointment, 'appointment');
         });
     }
 
@@ -89,7 +97,7 @@ final class AppointmentService
             if (!$this->repository->donor($id, true) || !$this->repository->cancel($id, $appointment)) {
                 throw new DomainException('Запись уже недоступна. Обновите страницу.');
             }
-            $this->repository->notify($appointment, 'cancellation');
+            $this->notifications->appointmentChanged($appointment, 'cancellation');
         });
     }
 }

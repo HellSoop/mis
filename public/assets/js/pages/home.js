@@ -60,6 +60,7 @@ type.onchange = async () => {
     if (await saveVisit('/plan', {type: type.value})) {
       planned = type.value;
       byId('tip').replaceChildren(...demo.guide.tips[planned].map(guideItem));
+      updateBell();
     }
   } catch (error) {
     type.value = planned;

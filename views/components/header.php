@@ -12,7 +12,7 @@
         <a href="/statistics" <?= $template === 'statistics/index' ? 'aria-current="page"' : '' ?>><svg><use href="#chart"/></svg>Статистика</a>
         <a href="/guide" <?= $template === 'guide/index' ? 'aria-current="page"' : '' ?>><svg><use href="#book"/></svg>Памятка</a>
       </nav>
-      <a class="bell" href="/notifications" aria-label="Уведомления"><svg><use href="#bell"/></svg><span id="count"></span></a>
+      <a class="bell" href="/notifications" aria-label="Уведомления" <?= $template === 'notifications/index' ? 'aria-current="page"' : '' ?>><svg aria-hidden="true"><use href="#bell"/></svg><span id="count"></span></a>
       <div class="account-menu">
         <button id="account-menu-toggle" class="account-menu-toggle" type="button" aria-label="Меню профиля" aria-expanded="false" aria-controls="account-menu-items">
           <span id="avatar" aria-hidden="true"><?= $escape($initials) ?></span>

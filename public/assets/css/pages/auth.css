@@ -10,3 +10,10 @@
 .auth-card p { margin-top:12px }
 .guest-bar { justify-content:space-between }
 .guest-bar nav { margin-left:auto; margin-right:0 }
+
+@media (max-width: 800px) {
+  .bar.guest-bar { height: 64px; flex-wrap: nowrap; padding-top: 0; gap: 14px }
+  .guest-bar .brand { font-size: 24px }
+  .guest-bar .brand img { width: 30px; height: auto }
+  .guest-bar nav { order: 0; width: auto; height: 100% }
+}

@@ -16,10 +16,12 @@
   <?php endif; ?>
   <?php if ($template === 'guide/index'): ?>
     <link rel="stylesheet" href="/assets/css/pages/guide.css">
-    <?php if ($donor): ?><script defer src="/assets/js/pages/guide.js"></script><?php endif; ?>
+    <script defer src="/assets/js/components/back-to-top.js"></script>
+    <script defer src="/assets/js/pages/guide.js"></script>
   <?php elseif ($template === 'notifications/index'): ?>
     <link rel="stylesheet" href="/assets/css/pages/guide.css">
     <link rel="stylesheet" href="/assets/css/pages/notifications.css">
+    <script defer src="/assets/js/components/back-to-top.js"></script>
     <script defer src="/assets/js/pages/notifications.js"></script>
   <?php elseif ($template === 'statistics/index'): ?>
     <link rel="stylesheet" href="/assets/css/pages/statistics.css">
@@ -27,6 +29,8 @@
   <?php elseif ($template === 'home/donor'): ?>
     <link rel="stylesheet" href="/assets/css/pages/appointments.css">
     <script defer src="/assets/js/pages/home.js"></script>
+  <?php elseif ($template === 'home/guest'): ?>
+    <link rel="stylesheet" href="/assets/css/pages/home.css">
   <?php elseif ($template === 'profile/index'): ?>
     <link rel="stylesheet" href="/assets/css/pages/profile.css">
     <script defer src="/assets/js/pages/profile.js"></script>
@@ -52,7 +56,13 @@
   <?php if ($donor): ?>
     <?php require __DIR__ . '/../components/header.php'; ?>
   <?php else: ?>
-    <header><div class="wrap bar guest-bar"><a class="brand" href="/"><img src="/assets/icons/brand.svg" alt="" width="37" height="42">Донор</a><nav><a href="/guide">Памятка</a></nav><a class="link" href="/login">Войти</a></div></header>
+    <header>
+      <div class="wrap bar guest-bar">
+        <a class="brand" href="/"><img src="/assets/icons/brand.svg" alt="" width="37" height="42">Донор</a>
+        <nav><a href="/guide" <?= $template === 'guide/index' ? 'aria-current="page"' : '' ?>>Памятка</a></nav>
+        <a class="link" href="/login">Войти</a>
+      </div>
+    </header>
   <?php endif; ?>
   <?php require __DIR__ . '/../' . $template . '.php'; ?>
   <?php if ($donor): ?>

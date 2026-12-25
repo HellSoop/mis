@@ -19,10 +19,11 @@ $router->post('/profile/password', [$profile, 'changePassword'], Router::DONOR_A
 $router->post('/profile/delete', [$profile, 'delete'], Router::DONOR_API, activity: true);
 $router->post('/profile/guide', [$profile, 'updateGuideMode'], Router::DONOR_API, activity: true);
 $router->get('/statistics', [new StatisticsController($view, $session, $statistics), 'index'], Router::DONOR, activity: true);
-$notifications = new NotificationController($view, $session, new App\Repositories\NotificationRepository());
+$notifications = new NotificationController($view, $session, $notificationRepository, $notificationService);
 $router->get('/notifications', [$notifications, 'index'], Router::DONOR, activity: true);
 $router->get('/notifications/count', [$notifications, 'count'], Router::DONOR_API);
 $router->post('/notifications/read', [$notifications, 'read'], Router::DONOR_API, activity: true);
+$router->post('/notifications/preferences', [$notifications, 'preferences'], Router::DONOR_API, activity: true);
 
 $router->get('/register', [$auth, 'showRegistration'], Router::GUEST);
 $router->post('/register', [$auth, 'register'], Router::GUEST);

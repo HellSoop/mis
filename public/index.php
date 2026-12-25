@@ -9,8 +9,8 @@ use App\Services\GuideService;
 use App\Services\{AppointmentService, EligibilityService};
 use App\Validators\AppointmentValidator;
 use App\Core\{Config, Router, Session, View};
-use App\Repositories\{DonationRepository, DonorRepository, SessionRepository};
-use App\Services\{AuthService, HonoraryDonorService, ProfileService, StatisticsService};
+use App\Repositories\{DonationRepository, DonorRepository, NotificationRepository, SessionRepository};
+use App\Services\{AuthService, HonoraryDonorService, NotificationService, ProfileService, StatisticsService};
 use App\Validators\{AuthValidator, ProfileValidator};
 
 $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0];
@@ -50,9 +50,11 @@ try {
         new HonoraryDonorService(Config::honorary()),
         Config::statistics()['streak_months']
     );
-    $appointments = new AppointmentService(
-        new AppointmentRepository(), new EligibilityService(Config::intervals(), Config::limits())
-    );
+    $appointmentRepository = new AppointmentRepository();
+    $eligibility = new EligibilityService(Config::intervals(), Config::limits());
+    $notificationRepository = new NotificationRepository();
+    $notificationService = new NotificationService($notificationRepository, $appointmentRepository, $eligibility);
+    $appointments = new AppointmentService($appointmentRepository, $eligibility, $notificationRepository, $notificationService);
     $booking = new AppointmentController($session, $appointments, new AppointmentValidator());
     $guide = new GuideService(new GuideRepository(), Config::guide(), Config::limits());
     $router = new Router($session, $view);

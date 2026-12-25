@@ -17,7 +17,7 @@ final class EligibilityService
 
     public function assessment(array $donor, array $history, array $deferrals, string $type): array
     {
-        $blocked = static fn (string $message) => ['message' => $message, 'days' => null, 'limits' => []];
+        $blocked = static fn (string $message) => ['message' => $message, 'days' => null, 'limits' => [], 'ready_on' => null];
         $today = $donor['today'];
         $date = new DateTimeImmutable($today);
         $weight = $donor['weight_kg'];
@@ -34,15 +34,26 @@ final class EligibilityService
 
         $earliest = (new DateTimeImmutable($donor['birth_date']))->modify('+' . $this->limits['min_age'] . ' years');
         $next = $type === 'combined' ? $this->limits['combined'] : [$type];
-        $totals = ['whole_blood' => 0, 'plasma' => 0, 'granulocytes' => 0];
+        $totals = [];
+        $annualLimits = [
+            'whole_blood' => $this->limits['whole_blood'][$donor['sex']],
+            'granulocytes' => $this->limits['granulocytes'],
+            'plasma' => $this->limits['plasma_ml'],
+        ];
         foreach ($history as $row) {
             $previous = $row['component'] ?? $row['code'];
             if ($previous === 'combined') {
-                return $blocked('Для расчёта интервала нужны данные о составе комбинированной донации.');
+                $afterLookback = (new DateTimeImmutable($row['date']))->modify('+367 days');
+                if ($afterLookback > $date) {
+                    return $blocked('Для расчёта интервала нужны данные о составе комбинированной донации.');
+                }
+                $earliest = max($earliest, $afterLookback);
+                continue;
             }
-            if (substr($row['date'], 0, 4) === $date->format('Y') && isset($totals[$previous])) {
-                $totals[$previous] += $previous === 'plasma'
-                    ? ($row['volume_ml'] ?? $this->limits['planned_plasma_ml']) : 1;
+            if (isset($annualLimits[$previous])) {
+                $year = substr($row['date'], 0, 4);
+                $amount = $previous === 'plasma' ? ($row['volume_ml'] ?? $this->limits['planned_plasma_ml']) : 1;
+                $totals[$year][$previous] = ($totals[$year][$previous] ?? 0) + $amount;
             }
             if ($previous === 'red_cells' && $row['unit_count'] >= 2) {
                 $previous = 'double_red_cells';
@@ -52,32 +63,48 @@ final class EligibilityService
                 $earliest = max($earliest, (new DateTimeImmutable($row['date']))->modify("+$days days"));
             }
         }
-        $limits = [
-            'whole_blood' => $this->limits['whole_blood'][$donor['sex']],
-            'granulocytes' => $this->limits['granulocytes'],
-            'plasma' => $this->limits['plasma_ml'],
-        ];
-        $reached = [];
-        foreach ($next as $component) {
-            $amount = $component === 'plasma' ? $this->limits['planned_plasma_ml'] : 1;
-            if (isset($limits[$component]) && round($totals[$component] + $amount, 2) > $limits[$component]) {
-                $reached[] = $component;
-                $earliest = max($earliest, $date->modify('first day of January next year'));
+        $reachedByYear = [];
+        foreach ($totals as $year => $totalsForYear) {
+            foreach ($next as $component) {
+                $amount = $component === 'plasma' ? $this->limits['planned_plasma_ml'] : 1;
+                if (isset($annualLimits[$component])
+                    && round(($totalsForYear[$component] ?? 0) + $amount, 2) > $annualLimits[$component]) {
+                    $reachedByYear[$year][] = $component;
+                }
             }
         }
 
-        $earliest = max($earliest, $date);
+        $reached = $reachedByYear[$date->format('Y')] ?? [];
+        // Для уведомлений сохраняем фактическую дату окончания срока и после её наступления.
+        $readyOn = $this->firstEligibleDay($earliest, $deferrals, $reachedByYear);
+        $upcoming = $this->firstEligibleDay(max($earliest, $date), $deferrals, $reachedByYear);
+        if ($upcoming === null) {
+            return ['message' => 'Запись недоступна до снятия медицинского отвода.',
+                'days' => null, 'limits' => $reached, 'ready_on' => null];
+        }
+        $days = $date->diff($upcoming)->days;
+        $message = $days ? 'Запись доступна с ' . $upcoming->format('d.m.Y') . " (осталось $days дн.)." : null;
+        return ['message' => $message, 'days' => $days, 'limits' => $reached, 'ready_on' => $readyOn?->format('Y-m-d')];
+    }
+
+    private function firstEligibleDay(DateTimeImmutable $day, array $deferrals, array $reachedByYear): ?DateTimeImmutable
+    {
+        $skipLimitedYears = static function (DateTimeImmutable $day) use ($reachedByYear): DateTimeImmutable {
+            while (isset($reachedByYear[$day->format('Y')])) {
+                $day = $day->modify('first day of January next year');
+            }
+            return $day;
+        };
+        $day = $skipLimitedYears($day);
         foreach ($deferrals as $row) {
-            if ($row['starts_on'] > $earliest->format('Y-m-d')) {
+            if ($row['starts_on'] > $day->format('Y-m-d')) {
                 break;
             }
             if ($row['resumes'] === null) {
-                return ['message' => 'Запись недоступна до снятия медицинского отвода.', 'days' => null, 'limits' => $reached];
+                return null;
             }
-            $earliest = max($earliest, new DateTimeImmutable($row['resumes']));
+            $day = $skipLimitedYears(max($day, new DateTimeImmutable($row['resumes'])));
         }
-        $days = $date->diff($earliest)->days;
-        $message = $days ? 'Запись доступна с ' . $earliest->format('d.m.Y') . " (осталось $days дн.)." : null;
-        return ['message' => $message, 'days' => $days, 'limits' => $reached];
+        return $day;
     }
 }

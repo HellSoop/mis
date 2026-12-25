@@ -5,6 +5,27 @@
 
 .guide h1 {
   font-size: clamp(30px, 4vw, 42px);
+  margin-top: 0;
+}
+
+.guide-links {
+  height: auto;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 28px;
+}
+
+.guide-links a {
+  padding: 8px 14px;
+  border: 1px solid #efebed;
+  border-radius: 12px;
+  background: white;
+  color: #b51a36;
+}
+
+.guide-links a:hover {
+  background: #fff3f4;
 }
 
 .guide-mode {
@@ -29,6 +50,7 @@
 
 .guide-block h3 {
   margin: 24px 0 8px;
+  scroll-margin-top: 20px;
   color: var(--ink);
   font-size: clamp(18px, 2vw, 21px);
   letter-spacing: -.02em;
@@ -38,6 +60,8 @@
   line-height: 1.65;
   color: #554f59;
 }
+
+.guide-block h3:target { color: #b51a36 }
 
 #back-top {
   --back-top-offset: calc(22px + env(safe-area-inset-bottom));

@@ -2,6 +2,7 @@
 .inbox-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 24px }
 .inbox-tools button:disabled { opacity: .55; cursor: default }
 #messages { display: grid; gap: 14px }
+.inbox-empty { padding: 22px 26px; border: 1px solid #efebed; border-radius: 20px; background: white; color: #635b66 }
 .message { display: grid; gap: 8px; width: 100%; text-align: left; padding: 22px 26px; border: 1px solid #efebed; border-radius: 20px; background: white; transition: background .2s, border-color .2s }
 .message small { color: #a02240; font-weight: 600 }
 .message b { font-size: 21px; margin: 0 }
@@ -10,5 +11,7 @@
 .message[data-read="true"] small { color: #736b75 }
 .message:hover { background: #fff8f8; border-color: #efb9c3 }
 #preferences .switch { margin: 16px 0 }
-#prefs-done { margin: 24px 0 0 auto }
+#preferences .inbox-tools { justify-content: flex-end; margin-bottom: 0 }
+#preferences .prefs-error { color: #ba1834 }
+.prefs-error:empty { display: none }
 #settings span { font-size: 22px }

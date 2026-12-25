@@ -11,3 +11,5 @@ async function updateBell() {
 }
 
 window.addEventListener('pageshow', updateBell);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) updateBell(); });
+setInterval(() => { if (!document.hidden) updateBell(); }, 60000);

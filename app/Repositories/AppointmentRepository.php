@@ -26,9 +26,9 @@ final class AppointmentRepository
     public function donor(string $id, bool $lock = false): ?array
     {
         $sql = "SELECT planned_donation_type_id, birth_date, sex, height_cm, weight_kg,
-                       (statement_timestamp() AT TIME ZONE 'Europe/Moscow')::date AS today
+                       notify_interval_end, (transaction_timestamp() AT TIME ZONE 'Europe/Moscow')::date AS today
                 FROM donors WHERE id = ? AND sex <> 'unknown'";
-        return $this->rows($sql . ($lock ? ' FOR UPDATE' : ''), [$id])[0] ?? null;
+        return $this->rows($sql . ($lock ? ' FOR NO KEY UPDATE' : ''), [$id])[0] ?? null;
     }
 
     public function plan(string $donor, string $type): bool
@@ -52,13 +52,17 @@ final class AppointmentRepository
     public function history(string $donor, string $today): array
     {
         return $this->rows(<<<'SQL'
+            WITH latest AS (
+                SELECT max(donation_date) AS day FROM donations WHERE donor_id = ? AND donation_date <= ?::date
+            )
             SELECT d.donation_date AS date, t.code, c.code AS component, dc.unit_count, dc.volume_ml
             FROM donations d
+            CROSS JOIN latest
             JOIN donation_types t ON t.id = d.donation_type_id
             LEFT JOIN donation_components dc ON dc.donation_id = d.id
             LEFT JOIN components c ON c.id = dc.component_id
-            WHERE d.donor_id = ? AND d.donation_date BETWEEN ?::date - 366 AND ?::date
-            SQL, [$donor, $today, $today]);
+            WHERE d.donor_id = ? AND d.donation_date BETWEEN latest.day - 366 AND latest.day
+            SQL, [$donor, $today, $donor]);
     }
 
     public function current(string $donor): ?array
@@ -124,21 +128,5 @@ final class AppointmentRepository
               AND NOT EXISTS (SELECT FROM donations WHERE appointment_id = a.id)
             RETURNING a.id
             SQL, [$appointment, $donor]);
-    }
-
-    public function notify(string $appointment, string $event): void
-    {
-        $this->rows(<<<'SQL'
-            INSERT INTO notifications (donor_id, notification_type_id, appointment_id, donation_type_id, event_key, body)
-            SELECT a.donor_id, n.id, a.id, t.id, n.code || ':' || a.id,
-                   concat_ws(' · ', CASE WHEN a.is_cancelled THEN 'Запись отменена' ELSE 'Вы записаны на донацию' END,
-                       t.name, b.name, b.address, to_char(s.starts_at AT TIME ZONE 'Europe/Moscow', 'DD.MM.YYYY HH24:MI'))
-            FROM appointments a
-            JOIN time_slots s ON s.id = a.slot_id
-            JOIN blood_centers b ON b.id = s.center_id
-            JOIN donation_types t ON t.id = s.donation_type_id
-            JOIN notification_types n ON n.code = ?
-            WHERE a.id = ?
-            SQL, [$event, $appointment]);
     }
 }
