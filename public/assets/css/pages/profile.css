@@ -210,12 +210,15 @@
   min-width: 0;
   width: 100%;
   min-height: 42px;
+  transition: opacity 200ms ease, visibility 0s 200ms;
+}
+
+.profile-field-control > :not(select) {
   padding: 8px 10px;
   border: 1px solid #efebed;
   border-radius: 10px;
   color: var(--ink);
   font: inherit;
-  transition: opacity 200ms ease, visibility 0s 200ms;
 }
 
 .profile-field-value {
@@ -226,16 +229,14 @@
   overflow-wrap: anywhere;
 }
 
-.profile-field-control :is(input, select) {
-  display: block;
+.profile-field-control input {
   background: white;
   border-color: #dfb4bd;
-  opacity: 0;
-  visibility: hidden;
 }
 
-.profile-field-control select {
-  appearance: auto;
+.profile-field-control :is(input, select) {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .profile-form[data-editing] .profile-field-value {

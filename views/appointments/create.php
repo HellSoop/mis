@@ -2,10 +2,10 @@
   <h2 id="visit-title">Запись на донацию</h2>
   <form id="visit-form">
     <div class="visit-fields">
-      <label>Вид донации<select id="visit-type" required>
+      <label>Вид донации<select class="themed-select" id="visit-type" required>
         <?php foreach ($data['types'] as $name): ?><option><?= $escape($name) ?></option><?php endforeach; ?>
       </select></label>
-      <label>Пункт сдачи<select id="visit-center" required>
+      <label>Пункт сдачи<select class="themed-select" id="visit-center" required>
         <option value="">Выберите пункт сдачи</option>
         <?php foreach (array_keys($data['schedule']) as $name): ?><option><?= $escape($name) ?></option><?php endforeach; ?>
       </select></label>

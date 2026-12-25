@@ -7,6 +7,7 @@
   <title>Донор — <?= $escape($title) ?></title>
   <link rel="icon" type="image/svg+xml" href="/assets/icons/brand.svg">
   <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/select.css">
   <?php if ($donor): ?>
     <link rel="stylesheet" href="/assets/css/components.css">
     <script defer src="/assets/js/session.js"></script>

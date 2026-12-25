@@ -14,7 +14,7 @@
         <label><?= $label ?><input name="<?= $name ?>" autocomplete="<?= $autocomplete ?>" value="<?= $escape($data['values'][$name] ?? '') ?>" <?= $name !== 'middle_name' ? 'required' : '' ?>></label>
       <?php endforeach; ?>
       <label>Дата рождения<input type="date" name="birth_date" autocomplete="bday" required value="<?= $escape($data['values']['birth_date'] ?? '') ?>"></label>
-      <label>Пол<select name="sex" required><option value="">Выберите пол</option>
+      <label>Пол<select class="themed-select" name="sex" required><option value="">Выберите пол</option>
         <?php foreach (['female'=>'Женский','male'=>'Мужской'] as $key=>$label): ?><option value="<?= $key ?>" <?= ($data['values']['sex'] ?? '') === $key ? 'selected' : '' ?>><?= $label ?></option><?php endforeach; ?>
       </select></label>
     <?php endif; ?>

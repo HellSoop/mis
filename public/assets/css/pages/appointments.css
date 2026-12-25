@@ -2,7 +2,7 @@
 #visit-title { margin: 0 0 24px; font-size: clamp(24px, 4vw, 32px) }
 .visit-fields { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px }
 .visit-fields label { display: grid; min-width: 0; gap: 8px; font-weight: 600 }
-.visit-fields select { width: 100%; padding: 12px; border: 1px solid #e1d8dc; border-radius: 12px; background: #fcfafb; font-size: 15px }
+.visit-fields select { font-size: 15px }
 .visit-preparation {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

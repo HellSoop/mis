@@ -23,9 +23,21 @@ h1,h2,p { margin: 0 }
 h1 { font-size: clamp(38px, 4vw, 56px); letter-spacing: -.045em; line-height: 1.15 }
 .hero p { font-size: 20px; margin: 14px 0 36px; max-width: 57% }
 .actions { gap: 14px }
-.actions > *, .primary { height: 56px; padding: 0 24px; border-radius: 16px; justify-content: center }
-.actions label { position: relative; border: 1px solid #ffffff85; background: #ffffff19; min-width: 252px; justify-content: space-between }
-.actions select { position: absolute; inset: 0; width: 100%; appearance: none; padding: 0 42px 0 52px }
+.actions > button, .primary { height: 56px; padding: 0 24px; border-radius: 16px; justify-content: center }
+.donation-choice { position: relative; inline-size: 252px; max-inline-size: 100% }
+.donation-choice svg { position: absolute; inset-inline-start: 17px; top: 50%; translate: 0 -50%; pointer-events: none }
+.donation-choice .themed-select {
+  --select-start: 48px;
+  --select-radius: 16px;
+  --select-bg: #ffffff19;
+  --select-border: #ffffff85;
+  --select-hover-bg: #ffffff2b;
+  --select-hover-border: #ffffffba;
+  --select-text: white;
+  --select-arrow: white;
+  --select-focus: white;
+  min-block-size: 56px;
+}
 option { color: var(--ink) }
 #booking { color: #d91a35; background: white; gap: 18px }
 #booking:hover { background: #fff0ef }
@@ -62,7 +74,7 @@ dialog p, dialog form button { padding: 15px 0; line-height: 1.55; border-bottom
   .bar, nav { gap: 18px }
   #name { display: none }
   .hero::before { width: 48% }
-  .actions > * { padding-inline: 14px }
+  .actions > button { padding-inline: 14px }
 }
 @media(max-width:800px) {
   .bar { flex-wrap: wrap; height: auto; padding-top: 12px; row-gap: 6px }
@@ -73,9 +85,9 @@ dialog p, dialog form button { padding: 15px 0; line-height: 1.55; border-bottom
   h1 { margin-top: 52vw; font-size: clamp(24px, 7vw, 36px) }
   .hero p { max-width: none; font-size: 17px; margin: 10px 0 22px }
   .actions, aside { align-items: stretch; flex-direction: column }
-  .actions > * { height: 50px }
-  .actions label { min-width: 0 }
-  .actions select { padding-inline: 40px 30px; font-size: 15px }
+  .actions > button { height: 50px }
+  .donation-choice { inline-size: 100% }
+  .donation-choice .themed-select { min-block-size: 50px; font-size: 15px }
   .heading { margin: 24px 0 14px }
   h2 { font-size: 24px }
   .cards { gap: 12px }

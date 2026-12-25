@@ -78,7 +78,7 @@ $fieldGroups = [
                     <div class="profile-field-control">
                       <span class="profile-field-value"><?= $escape($field['display'] ?? ($value === '' ? 'Не указано' : $value)) ?></span>
                       <?php if (isset($field['options'])): ?>
-                        <select id="profile-<?= $escape($name) ?>" name="<?= $escape($name) ?>" required>
+                        <select class="themed-select" id="profile-<?= $escape($name) ?>" name="<?= $escape($name) ?>" required>
                           <?php foreach ($field['options'] as $option => $label): ?>
                             <option value="<?= $escape($option) ?>" <?= $option === $value ? 'selected' : '' ?>><?= $escape($label) ?></option>
                           <?php endforeach; ?>

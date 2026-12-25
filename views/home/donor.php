@@ -3,11 +3,14 @@
       <h1 id="greeting">Здравствуйте, <?= $escape($data['donor']['first_name']) ?>!</h1>
       <p id="status" aria-live="polite"></p>
       <div class="actions">
-        <label><svg><use href="#drop"/></svg><select id="type" aria-label="Вид донации">
-          <?php foreach ($data['types'] as $type): ?>
-            <option><?= $escape($type) ?></option>
-          <?php endforeach; ?>
-        </select><svg><use href="#down"/></svg></label>
+        <div class="donation-choice">
+          <svg aria-hidden="true"><use href="#drop"/></svg>
+          <select class="themed-select" id="type" aria-label="Вид донации">
+            <?php foreach ($data['types'] as $type): ?>
+              <option><?= $escape($type) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
         <button id="booking"></button>
       </div>
     </section>
