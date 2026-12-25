@@ -40,12 +40,12 @@ CREATE TABLE user_sessions (
     token_hash text NOT NULL UNIQUE,
     created_at timestamptz NOT NULL DEFAULT now(),
     last_seen_at timestamptz NOT NULL DEFAULT now(),
-    expires_at timestamptz NOT NULL,
-    CHECK (created_at <= last_seen_at AND last_seen_at < expires_at)
+    CONSTRAINT user_sessions_check_activity CHECK (created_at <= last_seen_at)
 );
 
 CREATE INDEX user_sessions_donor_idx ON user_sessions (donor_id);
-CREATE INDEX user_sessions_expiry_idx ON user_sessions (expires_at);
+CREATE INDEX user_sessions_created_idx ON user_sessions (created_at);
+CREATE INDEX user_sessions_seen_idx ON user_sessions (last_seen_at);
 
 CREATE TABLE donor_deferrals (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -1,11 +1,27 @@
 <?php
+
 namespace App\Core;
+
+use App\Repositories\SessionRepository;
 
 final class Session
 {
-    public static ?array $donor = null;
-    public static array $config;
-    public static int $remaining = 0;
+    private ?array $donor = null;
+    private int $remaining = 0;
+
+    public function __construct(private readonly SessionRepository $sessions)
+    {
+    }
+
+    public function donor(): ?array
+    {
+        return $this->donor;
+    }
+
+    public function remaining(): int
+    {
+        return $this->remaining;
+    }
 
     public static function cookie(string $name, string $value, int $expires = 0): void
     {
@@ -16,44 +32,36 @@ final class Session
         ]);
     }
 
-    public static function resume(): void
+    public function resume(bool $recordActivity): void
     {
-        self::$config = require dirname(__DIR__, 2) . '/config/auth.php';
         $token = $_COOKIE['donor_session'] ?? '';
-        if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/D', $token)) return;
-        $query = Database::connection()->prepare("
-            UPDATE user_sessions s SET last_seen_at = now()
-            FROM donors d WHERE s.donor_id = d.id AND s.token_hash = ?
-              AND s.expires_at > now()
-              AND s.last_seen_at > now() - make_interval(secs => ?)
-            RETURNING d.id, d.first_name, d.last_name, d.middle_name, d.sex, d.email,
-                      d.birth_date, d.height_cm, d.weight_kg, d.guide_adaptive,
-                      ceil(extract(epoch from s.expires_at - now())) AS lifetime
-        ");
-        $query->execute([hash('sha256', $token), self::$config['idle_seconds']]);
-        $row = $query->fetch(\PDO::FETCH_ASSOC);
-        if (!$row) {
-            self::logout();
+        if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/D', $token)) {
             return;
         }
-        self::$remaining = min((int)$row['lifetime'], self::$config['idle_seconds']);
-        unset($row['lifetime']);
-        self::$donor = $row;
+
+        $row = $this->sessions->findActive(hash('sha256', $token), $recordActivity);
+        if (!$row) {
+            $this->logout();
+            return;
+        }
+
+        $this->remaining = (int) $row['remaining'];
+        unset($row['remaining']);
+        $this->donor = $row;
     }
 
-    public static function login(string $donorId): void
+    public function login(string $donorId): void
     {
         $token = bin2hex(random_bytes(32));
-        $query = Database::connection()->prepare('INSERT INTO user_sessions
-            (donor_id, token_hash, expires_at) VALUES (?, ?, now() + make_interval(secs => ?))');
-        $query->execute([$donorId, hash('sha256', $token), self::$config['lifetime_seconds']]);
+        $this->sessions->create($donorId, hash('sha256', $token));
         self::cookie('donor_session', $token);
     }
 
-    public static function logout(): void
+    public function logout(): void
     {
-        $query = Database::connection()->prepare('DELETE FROM user_sessions WHERE token_hash = ?');
-        $query->execute([hash('sha256', $_COOKIE['donor_session'] ?? '')]);
+        $this->sessions->delete(hash('sha256', $_COOKIE['donor_session']));
         self::cookie('donor_session', '', 1);
+        $this->donor = null;
+        $this->remaining = 0;
     }
 }

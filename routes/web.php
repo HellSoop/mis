@@ -1,29 +1,20 @@
 <?php
-use App\Controllers\{AuthController, GuideController, HomeController, NotificationController, ProfileController, StatisticsController};
-use App\Core\{Session, View};
 
-$router->get('/', static function () {
-    if (Session::$donor) (new HomeController())->index();
-    else View::render('home/guest', 'Личный кабинет донора');
-});
-$router->get('/guide', [new GuideController(), 'index']);
-$router->get('/profile', [new ProfileController(), 'index']);
-$router->get('/statistics', [new StatisticsController(), 'index']);
-$router->get('/notifications', [new NotificationController(), 'index']);
-foreach (['/register', '/login'] as $pathName) {
-    $form = static function () use ($pathName) {
-        if (Session::$donor) header('Location: /', true, 303);
-        else (new AuthController())->form($pathName === '/register');
-    };
-    $router->get($pathName, $form);
-    $router->post($pathName, $form);
-}
-$router->post('/logout', static function () {
-    Session::logout();
-    header('Location: /login', true, 303);
-});
-$router->post('/activity', static function () {
-    header('Content-Type: application/json');
-    echo json_encode(['remaining' => Session::$remaining, 'donor' => Session::$donor['id']]);
-});
-$router->get('/demo/', static function () { header('Location: /'); });
+use App\Controllers\{GuideController, HomeController, NotificationController, ProfileController, StatisticsController};
+use App\Core\Router;
+
+$home = new HomeController($view, $session);
+$router->get('/', [$home, 'index'], Router::PUBLIC, activity: true);
+$router->get('/demo/', [$home, 'redirect'], Router::PUBLIC);
+$router->get('/guide', [new GuideController($view), 'index'], Router::PUBLIC, activity: true);
+$router->get('/profile', [new ProfileController($view), 'index'], Router::DONOR, activity: true);
+$router->get('/statistics', [new StatisticsController($view), 'index'], Router::DONOR, activity: true);
+$router->get('/notifications', [new NotificationController($view), 'index'], Router::DONOR, activity: true);
+
+$router->get('/register', [$auth, 'showRegistration'], Router::GUEST);
+$router->post('/register', [$auth, 'register'], Router::GUEST);
+$router->get('/login', [$auth, 'showLogin'], Router::GUEST);
+$router->post('/login', [$auth, 'login'], Router::GUEST);
+$router->post('/logout', [$auth, 'logout'], Router::DONOR);
+$router->post('/activity', [$auth, 'sessionStatus'], Router::DONOR_API, activity: true);
+$router->get('/session', [$auth, 'sessionStatus'], Router::DONOR_API);

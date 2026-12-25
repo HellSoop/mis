@@ -31,7 +31,7 @@
     <script defer src="/assets/js/pages/profile.js"></script>
   <?php endif; ?>
 </head>
-<body<?php if ($donor): ?> data-donor="<?= $escape($donor['id']) ?>" data-csrf="<?= $escape($csrf) ?>" data-remaining="<?= \App\Core\Session::$remaining ?>"<?php endif; ?>>
+<body<?php if ($donor): ?> data-donor="<?= $escape($donor['id']) ?>" data-csrf="<?= $escape($csrf) ?>" data-remaining="<?= $remaining ?>"<?php endif; ?>>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="drop" viewBox="0 0 24 24"><path d="M12 2C10 6 4.5 10 4.5 15a7.5 7.5 0 0 0 15 0C19.5 10 14 6 12 2Z"/><path d="M8 15a4 4 0 0 0 3 4"/></symbol>
     <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/></symbol>
@@ -69,7 +69,7 @@
       <button id="account-confirm" class="button-red" value="confirm">Подтвердить</button>
     </form>
   </dialog>
-  <script type="application/json" id="demo"><?= json_encode(array_diff_key($data, ['donor' => true]), JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?></script>
+  <script type="application/json" id="demo"><?= json_encode(array_diff_key($data, ['donor' => true, 'sections' => true]), JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?></script>
   <?php endif; ?>
 </body>
 </html>

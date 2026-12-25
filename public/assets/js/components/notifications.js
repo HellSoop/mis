@@ -4,7 +4,7 @@ function readDemoList(key) {
 }
 
 function inboxMessages() {
-  return [...readDemoList('visitMessages'), ...demo.messages];
+  return [...readDemoList('visitMessages'), ...(demo.messages ?? [])];
 }
 
 function updateBell() {

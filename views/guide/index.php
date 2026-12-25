@@ -1,6 +1,3 @@
-<?php
-$sections = require __DIR__ . '/../../mocks/guide.php';
-?>
 <main class="wrap guide">
   <h1>Памятка донора</h1>
   <?php if ($donor): ?><label class="switch guide-mode">
@@ -8,7 +5,7 @@ $sections = require __DIR__ . '/../../mocks/guide.php';
     Адаптивный режим памятки
   </label><?php endif; ?>
   <div id="sections">
-    <?php foreach ($sections as $section): ?>
+    <?php foreach ($data['sections'] as $section): ?>
       <section class="guide-block" data-topic="<?= $escape($section['topic']) ?>">
         <h2><?= $escape($section['title']) ?></h2>
         <?php foreach ($section['articles'] as $heading => $text): ?>

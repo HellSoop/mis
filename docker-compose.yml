@@ -4,6 +4,7 @@ services:
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8080"
     environment:
+      APP_DEBUG: ${APP_DEBUG:-false}
       DB_HOST: db
       DB_PORT: "5432"
       DB_NAME: ${DB_NAME:-blood_donor}

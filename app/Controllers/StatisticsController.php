@@ -6,6 +6,10 @@ use App\Core\View;
 
 final class StatisticsController
 {
+    public function __construct(private readonly View $view)
+    {
+    }
+
     public function index(): void
     {
         // TODO: заменить моковые показатели расчётами StatisticsService и HonoraryDonorService.
@@ -24,6 +28,6 @@ final class StatisticsController
             ['pulse', 'Донаций подряд', 0],
             ['award', 'Лучшая серия', 0],
         ];
-        View::render('statistics/index', 'Статистика', $data);
+        $this->view->render('statistics/index', 'Статистика', $data);
     }
 }
