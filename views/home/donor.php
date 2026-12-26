@@ -6,6 +6,9 @@
         <div class="donation-choice">
           <svg aria-hidden="true"><use href="#drop"/></svg>
           <select class="themed-select" id="type" aria-label="Вид донации">
+            <?php if (!$data['planned']): ?>
+              <option value="" selected disabled hidden>Выберите вид</option>
+            <?php endif; ?>
             <?php foreach ($data['types'] as $type): ?>
               <option value="<?= $escape($type['id']) ?>" <?= $data['planned'] === $type['id'] ? 'selected' : '' ?>><?= $escape($type['name']) ?></option>
             <?php endforeach; ?>

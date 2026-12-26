@@ -17,7 +17,9 @@ final class EligibilityService
 
     public function assessment(array $donor, array $history, array $deferrals, string $type): array
     {
-        $blocked = static fn (string $message) => ['message' => $message, 'days' => null, 'limits' => [], 'ready_on' => null];
+        $blocked = static fn (string $message) => [
+            'message' => $message, 'days' => null, 'limits' => [], 'ready_on' => null, 'plasma_warning' => null,
+        ];
         $today = $donor['today'];
         $date = new DateTimeImmutable($today);
         $weight = $donor['weight_kg'];
@@ -66,25 +68,45 @@ final class EligibilityService
         $reachedByYear = [];
         foreach ($totals as $year => $totalsForYear) {
             foreach ($next as $component) {
-                $amount = $component === 'plasma' ? $this->limits['planned_plasma_ml'] : 1;
                 if (isset($annualLimits[$component])
-                    && round(($totalsForYear[$component] ?? 0) + $amount, 2) > $annualLimits[$component]) {
+                    && round($totalsForYear[$component] ?? 0, 2) >= $annualLimits[$component]) {
                     $reachedByYear[$year][] = $component;
                 }
             }
         }
 
-        $reached = $reachedByYear[$date->format('Y')] ?? [];
+        $year = $date->format('Y');
+        $reached = $reachedByYear[$year] ?? [];
         // Для уведомлений сохраняем фактическую дату окончания срока и после её наступления.
         $readyOn = $this->firstEligibleDay($earliest, $deferrals, $reachedByYear);
         $upcoming = $this->firstEligibleDay(max($earliest, $date), $deferrals, $reachedByYear);
         if ($upcoming === null) {
             return ['message' => 'Запись недоступна до снятия медицинского отвода.',
-                'days' => null, 'limits' => $reached, 'ready_on' => null];
+                'days' => null, 'limits' => $reached, 'ready_on' => null, 'plasma_warning' => null];
         }
         $days = $date->diff($upcoming)->days;
         $message = $days ? 'Запись доступна с ' . $upcoming->format('d.m.Y') . " (осталось $days дн.)." : null;
-        return ['message' => $message, 'days' => $days, 'limits' => $reached, 'ready_on' => $readyOn?->format('Y-m-d')];
+        if (in_array('plasma', $reached, true)) {
+            $message = 'Расчётный годовой лимит плазмы исчерпан. ' . $message;
+        }
+
+        $plasmaWarning = null;
+        if ($days === 0 && in_array('plasma', $next, true)) {
+            $donated = round($totals[$year]['plasma'] ?? 0, 2);
+            $remaining = round($annualLimits['plasma'] - $donated, 2);
+            if ($remaining > 0 && $remaining < $this->limits['planned_plasma_ml']) {
+                $plasmaWarning = [
+                    'year' => $year,
+                    'donatedMl' => $donated,
+                    'remainingMl' => $remaining,
+                    'referenceMl' => $this->limits['planned_plasma_ml'],
+                ];
+            }
+        }
+        return [
+            'message' => $message, 'days' => $days, 'limits' => $reached,
+            'ready_on' => $readyOn?->format('Y-m-d'), 'plasma_warning' => $plasmaWarning,
+        ];
     }
 
     private function firstEligibleDay(DateTimeImmutable $day, array $deferrals, array $reachedByYear): ?DateTimeImmutable

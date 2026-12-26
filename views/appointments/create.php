@@ -10,6 +10,7 @@
         <?php foreach ($data['centers'] as $center): ?><option value="<?= $escape($center['id']) ?>"><?= $escape($center['name'] . ' · ' . $center['address']) ?></option><?php endforeach; ?>
       </select></label>
     </div>
+    <p id="visit-plasma-warning" class="visit-plasma-warning" role="status" hidden></p>
     <section class="visit-preparation" aria-labelledby="visit-preparation-title">
       <span class="visit-preparation-icon" aria-hidden="true"><svg><use href="#book"/></svg></span>
       <div>

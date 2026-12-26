@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Core\Database;
 use App\Repositories\{AppointmentRepository, NotificationRepository};
+use DateTimeImmutable;
 use DomainException;
 
 final class AppointmentService
@@ -35,9 +36,36 @@ final class AppointmentService
             'types' => $planning['types'],
             'centers' => $this->repository->centers(),
             'planned' => $planning['donor']['planned_donation_type_id'],
+            'secondsToMidnight' => (int) $planning['donor']['seconds_to_midnight'],
+            'deferral' => $this->activeDeferral($planning['deferrals'], $planning['donor']['today']),
             'visit' => $this->repository->current($id),
             'restrictions' => array_map(static fn ($row) => $row['message'], $planning['assessments']),
+            'plasmaWarnings' => array_filter(array_map(
+                static fn ($row) => $row['plasma_warning'],
+                $planning['assessments'],
+            )),
         ];
+    }
+
+    private function activeDeferral(array $deferrals, string $today): ?string
+    {
+        $resume = null;
+        foreach ($deferrals as $row) {
+            if ($row['starts_on'] > $today) {
+                break;
+            }
+            if ($row['resumes'] === null) {
+                return 'Действует медотвод без даты окончания.';
+            }
+            if ($row['resumes'] > $today) {
+                $resume = max($resume, $row['resumes']);
+            }
+        }
+        if (!$resume) {
+            return null;
+        }
+        $lastDay = (new DateTimeImmutable($resume))->modify('-1 day');
+        return 'Медотвод действует по ' . $lastDay->format('d.m.Y') . ' включительно.';
     }
 
     public function plan(string $id, string $type): void

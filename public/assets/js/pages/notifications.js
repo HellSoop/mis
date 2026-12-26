@@ -95,5 +95,4 @@ prefForm.onsubmit = async event => {
   }
 };
 
-window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 bindBackToTop(document.querySelector('.inbox-tools'), byId('settings'));

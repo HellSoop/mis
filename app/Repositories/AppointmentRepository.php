@@ -26,8 +26,11 @@ final class AppointmentRepository
     public function donor(string $id, bool $lock = false): ?array
     {
         $sql = "SELECT planned_donation_type_id, birth_date, sex, height_cm, weight_kg,
-                       notify_interval_end, (transaction_timestamp() AT TIME ZONE 'Europe/Moscow')::date AS today
-                FROM donors WHERE id = ? AND sex <> 'unknown'";
+                       notify_interval_end, local_time::date AS today,
+                       ceil(extract(epoch FROM local_time::date + 1 - local_time)) AS seconds_to_midnight
+                FROM donors
+                CROSS JOIN (SELECT transaction_timestamp() AT TIME ZONE 'Europe/Moscow' AS local_time) clock
+                WHERE id = ? AND sex <> 'unknown'";
         return $this->rows($sql . ($lock ? ' FOR NO KEY UPDATE' : ''), [$id])[0] ?? null;
     }
 

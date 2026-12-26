@@ -2,6 +2,7 @@
 
 use App\Controllers\{GuideController, HomeController, NotificationController, StatisticsController};
 use App\Core\Router;
+use App\Validators\NotificationValidator;
 
 $home = new HomeController($view, $session, $statistics, $appointments, $guide);
 $router->get('/appointments/slots', [$booking, 'slots'], Router::DONOR_API, activity: true);
@@ -19,7 +20,7 @@ $router->post('/profile/password', [$profile, 'changePassword'], Router::DONOR_A
 $router->post('/profile/delete', [$profile, 'delete'], Router::DONOR_API, activity: true);
 $router->post('/profile/guide', [$profile, 'updateGuideMode'], Router::DONOR_API, activity: true);
 $router->get('/statistics', [new StatisticsController($view, $session, $statistics), 'index'], Router::DONOR, activity: true);
-$notifications = new NotificationController($view, $session, $notificationRepository, $notificationService);
+$notifications = new NotificationController($view, $session, $notificationRepository, $notificationService, new NotificationValidator());
 $router->get('/notifications', [$notifications, 'index'], Router::DONOR, activity: true);
 $router->get('/notifications/count', [$notifications, 'count'], Router::DONOR_API);
 $router->post('/notifications/read', [$notifications, 'read'], Router::DONOR_API, activity: true);

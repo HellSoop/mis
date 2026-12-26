@@ -13,6 +13,16 @@ aside .link { flex-shrink: 0 }
 .visit-fields { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px }
 .visit-fields label { display: grid; min-width: 0; gap: 8px; font-weight: 600 }
 .visit-fields select { font-size: 15px }
+.visit-plasma-warning {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid #f0d7ae;
+  border-radius: 12px;
+  background: #fff6e5;
+  color: #64431d;
+  font-size: 14px;
+  line-height: 1.45;
+}
 .visit-preparation {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

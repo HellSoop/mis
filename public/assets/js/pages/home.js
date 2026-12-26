@@ -6,7 +6,10 @@ const visitType = byId('visit-type');
 const center = byId('visit-center');
 const submitVisit = byId('submit-visit');
 const feedback = byId('visit-status');
+const plasmaWarning = byId('visit-plasma-warning');
 const dayLabel = new Intl.DateTimeFormat('ru', {day:'numeric', month:'short', weekday:'short'});
+const liters = new Intl.NumberFormat('ru', {maximumFractionDigits: 5});
+const milliliters = new Intl.NumberFormat('ru', {maximumFractionDigits: 2});
 const visit = demo.visit;
 let slots = [];
 let request = 0;
@@ -36,17 +39,23 @@ function showPreparation() {
 bindGuideMode(visitMode, byId('visit-guide-status'), showPreparation);
 
 function renderVisit() {
-  const restriction = demo.restrictions[type.value];
-  byId('status').textContent = visit?.label || restriction || 'Вы уже можете записаться на следующую донацию.';
+  const restriction = type.value ? demo.restrictions[type.value] : 'Выберите вид донации, чтобы узнать срок следующей сдачи.';
+  const status = visit?.label || restriction || 'Вы уже можете записаться на следующую донацию.';
+  byId('status').textContent = [demo.deferral, status].filter(Boolean).join(' ');
   booking.disabled = !visit && !!restriction;
   booking.textContent = visit ? 'Отменить запись' : 'Записаться';
   if (!visit) booking.insertAdjacentHTML('beforeend', '<svg><use href="#arrow"/></svg>');
 }
 
-function refreshAfterVisit(deadline) {
+function refreshHome(deadline) {
   const delay = deadline - Date.now();
-  if (delay <= 0) location.reload();
-  else setTimeout(refreshAfterVisit, Math.min(delay + 500, 2147483647), deadline);
+  if (delay > 0) {
+    setTimeout(refreshHome, Math.min(delay + 500, 2147483647), deadline);
+  } else if (visitDialog.open) {
+    visitDialog.addEventListener('close', () => location.reload(), {once: true});
+  } else {
+    location.reload();
+  }
 }
 
 function saveVisit(path, fields) {
@@ -86,11 +95,21 @@ function renderOptions(container, name, options) {
   }
 }
 
+function showPlasmaWarning(day = '') {
+  const warning = demo.plasmaWarnings[visitType.value];
+  const visible = Boolean(warning && (!day || day.startsWith(warning.year + '-')));
+  plasmaWarning.hidden = !visible;
+  plasmaWarning.textContent = visible
+    ? `По данным кабинета, в этом году учтено ${liters.format(warning.donatedMl / 1000)} л плазмы. До расчётного лимита осталось ${milliliters.format(warning.remainingMl)} мл, меньше ${milliliters.format(warning.referenceMl)} мл. Уточните допустимый объём в пункте сдачи.`
+    : '';
+}
+
 async function updateDays(message = '') {
   const version = ++request;
   slots = [];
   byId('days').replaceChildren();
   byId('times').replaceChildren();
+  showPlasmaWarning();
   byId('day-group').hidden = byId('time-group').hidden = submitVisit.disabled = true;
   feedback.textContent = demo.restrictions[visitType.value] || (!demo.centers.length ? 'Нет доступных пунктов сдачи.' : '');
   if (feedback.textContent || !center.value) return;
@@ -122,6 +141,7 @@ visitType.onchange = () => {
   updateDays();
 };
 byId('days').onchange = event => {
+  showPlasmaWarning(event.target.value);
   const times = slots.filter(slot => slot.day === event.target.value);
   renderOptions(byId('times'), 'slot', times.map(slot => [slot.id, slot.time]));
   byId('time-group').hidden = false;
@@ -169,5 +189,4 @@ booking.onclick = () => {
   visitDialog.showModal();
 };
 renderVisit();
-if (visit) refreshAfterVisit(Date.now() + visit.remaining * 1000);
-window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+refreshHome(Date.now() + Math.min(demo.secondsToMidnight, visit?.remaining ?? Infinity) * 1000);
